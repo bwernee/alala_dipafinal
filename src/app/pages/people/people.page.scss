@@ -2,20 +2,20 @@
 
 /* ===== Header ===== */
 .app-header ion-toolbar {
-  --background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-  --color: #fff;
+  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  --color: #1e293b;
   --min-height: 64px;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
 }
 .app-title { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
-.icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
+.icon-btn { --background: transparent; color: #1e293b; margin-left: 4px; }
 .icon-btn ion-icon { font-size: 22px; }
 
 /* ===== Background ===== */
 .game-home-screen {
   --ion-background-color: transparent;
-  background: linear-gradient(135deg, #e8f2ff 0%, #f0f7ff 50%, #f8fbff 100%);
+  background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
   font-family: 'Nunito', sans-serif;
   min-height: 100%;
   padding: 10px 10px 140px;
@@ -154,7 +154,7 @@
 
 /* ===== Bigger play button ===== */
 .play-btn.big-round {
-  width: 92px; height: 92px; border-radius: 50%;
+  width: 192px; height: 192px; border-radius: 100%;
   --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --color: #fff;
   box-shadow: 0 18px 48px rgba(102,126,234,.45), 0 6px 16px rgba(0,0,0,.18);

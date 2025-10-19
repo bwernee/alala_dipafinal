@@ -145,7 +145,7 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
       duration: c.duration || 0
     }));
 
-    console.log('🗂️ Custom Category loaded cards:', this.displayCards.map(c => ({ 
+    console.log('Custom Category loaded cards:', this.displayCards.map(c => ({ 
       label: c.label, 
       hasAudio: !!c.audio, 
       audioSrc: c.audio?.substring(0, 50),

@@ -532,9 +532,9 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     // Save to Firebase using the progress page helper
     try {
       await ProgressPage.saveGameSession(this.firebaseService, sessionData, (window as any).progressPageInstance);
-      console.log('✅ Name That Memory session saved to Firebase');
+      console.log('Name That Memory session saved to Firebase');
     } catch (error) {
-      console.error('❌ Error saving Name That Memory session:', error);
+      console.error('Error saving Name That Memory session:', error);
     }
 
     // Keep the old localStorage format for backward compatibility

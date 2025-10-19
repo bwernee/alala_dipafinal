@@ -91,7 +91,7 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isPatientMode = localStorage.getItem('patientMode') === 'true';
     this.loadAll();
-    console.log(`📸 Photo Memories ngOnInit: loaded ${this.cards.length} cards, isPatientMode=${this.isPatientMode}`);
+    console.log(`Photo Memories ngOnInit: loaded ${this.cards.length} cards, isPatientMode=${this.isPatientMode}`);
     if (this.cards.length > 0) this.idx = 0;
 
     // React to Patient Mode changes app-wide
@@ -145,7 +145,7 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
     // Sort newest first if createdAt exists
     all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-    console.log(`📸 loadAll: people=${people.length}, places=${places.length}, objects=${objects.length}, customs=${customs.length}, total=${all.length}`);
+    console.log(`loadAll: people=${people.length}, places=${places.length}, objects=${objects.length}, customs=${customs.length}, total=${all.length}`);
     this.cards = all;
   }
 
@@ -154,11 +154,11 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
     const uid = user ? user.uid : 'anon';
     const scopedKey = `${key}_${uid}`;
     const raw = localStorage.getItem(scopedKey);
-    console.log(`📸 readBuiltin(${key}): scopedKey=${scopedKey}, raw=${raw ? 'exists' : 'null'}`);
+    console.log(`readBuiltin(${key}): scopedKey=${scopedKey}, raw=${raw ? 'exists' : 'null'}`);
     if (!raw) return [];
     try {
       const arr = JSON.parse(raw) as RawCard[];
-      console.log(`📸 readBuiltin(${key}): parsed ${arr.length} items`);
+      console.log(`readBuiltin(${key}): parsed ${arr.length} items`);
       // De-duplicate by label+image within the list
       const seen = new Set<string>();
       const unique = arr.filter((c) => {
@@ -171,10 +171,10 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
       const result = unique
         .map((c, i) => this.normalizeBuiltin(c, cat, key, i))
         .filter((x): x is UnifiedCard => !!x && !!x.label && !!x.image);
-      console.log(`📸 readBuiltin(${key}): returning ${result.length} cards`);
+      console.log(`readBuiltin(${key}): returning ${result.length} cards`);
       return result;
     } catch (e) {
-      console.error(`📸 readBuiltin(${key}) error:`, e);
+      console.error(`readBuiltin(${key}) error:`, e);
       return [];
     }
   }
@@ -291,26 +291,49 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
         }).filter(c => !!c.image && !!c.label)
         .filter(c => { const key = `${c.label.toLowerCase()}::${c.image}`; if (seen.has(key)) return false; seen.add(key); return true; });
 
-        console.log(`📸 Firebase subscription: received ${mapped.length} flashcards`);
+        console.log(`Firebase subscription: received ${mapped.length} flashcards`);
 
-        // Only update if Firebase has data, otherwise keep local data
-        if (mapped.length === 0) {
-          console.log(`📸 Firebase returned empty, keeping local data (${this.cards.length} cards)`);
-          return;
+        // Always sync with Firebase - if Firebase has fewer cards, remove local cards that don't exist in Firebase
+        const firebaseIds = new Set(mapped.map(c => c.id));
+        
+        // If Firebase has data, use it as the source of truth
+        if (mapped.length > 0) {
+          const prev = this.currentCard?.id;
+          this.cards = mapped.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          // Cache locally for offline support
+          this.cacheCardsLocally(this.cards);
+
+          if (this.cards.length === 0) { this.idx = -1; this.stopAudio(); this.cdr.detectChanges(); return; }
+          const keep = prev ? this.cards.findIndex(c => c.id === prev) : -1;
+          this.idx = keep >= 0 ? keep : Math.min(Math.max(this.idx, 0), this.cards.length - 1);
+
+          console.log(`Photo Memories: Loaded ${mapped.length} flashcards from Firebase`);
+          this.cdr.detectChanges();
+        } else {
+          // Firebase is empty - remove all local cards that don't exist in Firebase
+          console.log(`Firebase returned empty, removing all local cards`);
+          const prev = this.currentCard?.id;
+          this.cards = [];
+          this.idx = -1;
+          this.stopAudio();
+          
+          // Clear local storage for all categories
+          const user = this.firebaseService.getCurrentUser();
+          const uid = user ? user.uid : 'anon';
+          const storageKeys = [
+            `peopleCards_${uid}`,
+            `placesCards_${uid}`,
+            `objectsCards_${uid}`
+          ];
+          
+          storageKeys.forEach(key => {
+            localStorage.removeItem(key);
+            console.log(`Cleared local storage: ${key}`);
+          });
+          
+          this.cdr.detectChanges();
         }
-
-        const prev = this.currentCard?.id;
-        this.cards = mapped.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        // Cache locally for offline support
-        this.cacheCardsLocally(this.cards);
-
-        if (this.cards.length === 0) { this.idx = -1; this.stopAudio(); this.cdr.detectChanges(); return; }
-        const keep = prev ? this.cards.findIndex(c => c.id === prev) : -1;
-        this.idx = keep >= 0 ? keep : Math.min(Math.max(this.idx, 0), this.cards.length - 1);
-
-        console.log(`📸 Photo Memories: Loaded ${mapped.length} flashcards from Firebase`);
-        this.cdr.detectChanges();
       });
     } catch (e) {
       console.error('Failed to attach flashcards subscription:', e);
@@ -473,7 +496,7 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
       // Delete from Firebase using the card ID and category (same as People page)
       if (card.id) {
         await this.firebaseService.deleteFlashcard(card.id, card.category || 'people');
-        console.log('✅ Flashcard deleted from Firebase:', card.id);
+        console.log('Flashcard deleted from Firebase:', card.id);
       }
 
       // Also delete from all local storage locations (People, Places, Objects)
@@ -494,11 +517,11 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
             const updatedCards = cards.filter((c: any) => c.id !== card.id);
             if (updatedCards.length !== cards.length) {
               localStorage.setItem(storageKey, JSON.stringify(updatedCards));
-              console.log(`✅ Card removed from ${storageKey}`);
+              console.log(`Card removed from ${storageKey}`);
             }
           }
         } catch (e) {
-          console.warn(`⚠️ Failed to clean ${storageKey}:`, e);
+          console.warn(`Failed to clean ${storageKey}:`, e);
         }
       }
 
@@ -506,7 +529,7 @@ export class PhotoMemoriesPage implements OnInit, OnDestroy {
       const cardIndex = this.cards.findIndex(c => c.id === card.id);
       if (cardIndex >= 0) {
         this.cards.splice(cardIndex, 1);
-        console.log('✅ Card removed from local array');
+        console.log('Card removed from local array');
       }
 
       // Update cache

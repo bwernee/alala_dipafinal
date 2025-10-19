@@ -145,9 +145,9 @@ export class ColorSequencePage implements OnInit {
     // Save to Firebase using the progress page helper
     try {
       await ProgressPage.saveGameSession(this.firebaseService, sessionData);
-      console.log('✅ Color Sequence session saved to Firebase');
+      console.log('Color Sequence session saved to Firebase');
     } catch (error) {
-      console.error('❌ Error saving Color Sequence session:', error);
+      console.error('Error saving Color Sequence session:', error);
     }
   }
 

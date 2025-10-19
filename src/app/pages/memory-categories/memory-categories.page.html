@@ -32,22 +32,12 @@
     <div class="section-header-text">
       <!-- Title row with inline + button -->
       <div class="section-title-row">
-        <h2>🧠 Memory Categories</h2>
+        <h2>🧠 Explore your personal memories</h2>
 
         <!-- Add Category button (hidden in Patient Mode) -->
-        <ion-button
-          *ngIf="!isPatientMode"
-          class="icon-btn add-inline"
-          fill="clear"
-          size="small"
-          (click)="onAddCategory()"
-          aria-label="Add Category"
-          title="Add Category">
-          <ion-icon name="add-circle-outline"></ion-icon>
-        </ion-button>
+    
       </div>
 
-      <p>Explore your personal memories</p>
     </div>
 
     <div class="game-grid memory-categories">
@@ -118,11 +108,6 @@
     </div>
   </div>
 
-  <!-- Floating decorative elements -->
-  <div class="floating-elements">
-    <div class="floating-emoji emoji-1">🌟</div>
-    <div class="floating-emoji emoji-2">💫</div>
-    <div class="floating-emoji emoji-3">✨</div>
-    <div class="floating-emoji emoji-4">🎈</div>
-  </div>
+
+ 
 </ion-content>

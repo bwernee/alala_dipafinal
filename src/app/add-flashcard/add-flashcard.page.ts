@@ -193,18 +193,29 @@ export class AddFlashcardPage implements OnInit {
   /* ---------- Audio: file ---------- */
   async selectAudio() {
     try {
+      console.log('Starting audio file selection...');
       const asset = await this.mediaService.pickAudioFile();
+      console.log('Audio file selected:', asset);
+      
       if (asset && (asset as any).base64) {
         this.audio = (asset as any).base64; // data URL
+        console.log('Using base64 data URL');
       } else if (asset?.url?.startsWith('blob:')) {
+        console.log('Converting blob URL to data URL');
         this.audio = await this.blobUrlToDataUrl(asset.url);
       } else {
         this.audio = asset.url;
+        console.log('Using direct URL:', asset.url);
       }
+      
+      console.log('Audio set, updating duration...');
       await this.updateAccurateDuration(this.audio!);
+      console.log('Audio duration updated:', this.audioDuration);
+      
+      this.cdr.detectChanges();
     } catch (err) {
-      console.error('Audio selection failed', err);
-      alert('Audio selection failed or was cancelled.');
+      console.error('Audio selection failed:', err);
+      alert(`Audio selection failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
     }
   }
 
@@ -603,9 +614,11 @@ export class AddFlashcardPage implements OnInit {
       let audioSrc: string | null = null;
       if (this.audio) {
         try {
+          console.log('Persisting audio...');
           audioSrc = await this.persistAudioLocally(this.audio);
+          console.log('Audio persisted successfully:', audioSrc ? 'Yes' : 'No');
         } catch (err) {
-          console.error('Audio persistence failed, continuing without audio:', err);
+          console.error('Audio persistence failed:', err);
           // Continue without audio rather than failing the entire save
         }
       }
@@ -618,9 +631,11 @@ export class AddFlashcardPage implements OnInit {
         if (this.audio) updates.duration = this.audioDuration;
 
         try {
+          console.log('Updating flashcard in Firebase with audio:', !!audioSrc);
           await this.firebaseService.updateStructuredFlashcard(this.editCardId, this.category, updates);
-          console.log('✅ Flashcard updated in Firebase');
+          console.log('Flashcard updated in Firebase');
         } catch (err) {
+          console.error('Failed to update flashcard in Firebase:', err);
           console.warn('Failed to update flashcard in Firebase', err);
         }
 
@@ -654,6 +669,7 @@ export class AddFlashcardPage implements OnInit {
 
           // Save to Firebase structured userFlashcards
           try {
+            console.log('Creating flashcard in Firebase with audio:', !!audioSrc);
             await this.firebaseService.createFlashcard({
               type: 'photo',
               label: this.name,
@@ -662,9 +678,26 @@ export class AddFlashcardPage implements OnInit {
               duration: this.audio ? this.audioDuration : 0,
               category: this.category
             } as any);
-            console.log('✅ Flashcard saved to Firebase userFlashcards');
+            console.log('Flashcard saved to Firebase userFlashcards');
+            
+            // Show success confirmation
+            const alert = await this.alertCtrl.create({
+              header: 'Success!',
+              message: 'Flashcard saved successfully!',
+              buttons: ['OK']
+            });
+            await alert.present();
           } catch (err) {
+            console.error('Failed to save flashcard to Firebase userFlashcards:', err);
             console.warn('Failed to save flashcard to Firebase userFlashcards', err);
+            
+            // Show error confirmation
+            const alert = await this.alertCtrl.create({
+              header: 'Error',
+              message: 'Failed to save flashcard. Please try again.',
+              buttons: ['OK']
+            });
+            await alert.present();
           }
 
           // Notify app listeners (same-device realtime)
@@ -696,6 +729,7 @@ export class AddFlashcardPage implements OnInit {
 
           // Save to Firebase structured userFlashcards/custom-category
           try {
+            console.log('Creating custom flashcard in Firebase with audio:', !!audioSrc);
             const customCategory = this.customCategories.find(c => c.id === targetId);
             await this.firebaseService.createFlashcard({
               type: 'photo',
@@ -706,9 +740,26 @@ export class AddFlashcardPage implements OnInit {
               category: customCategory?.name || 'custom-category',
               categoryId: targetId
             } as any);
-            console.log('✅ Custom flashcard saved to Firebase userFlashcards');
+            console.log('Custom flashcard saved to Firebase userFlashcards');
+            
+            // Show success confirmation
+            const alert = await this.alertCtrl.create({
+              header: 'Success!',
+              message: 'Custom flashcard saved successfully!',
+              buttons: ['OK']
+            });
+            await alert.present();
           } catch (err) {
+            console.error('Failed to save custom flashcard to Firebase userFlashcards:', err);
             console.warn('Failed to save custom flashcard to Firebase userFlashcards', err);
+            
+            // Show error confirmation
+            const alert = await this.alertCtrl.create({
+              header: 'Error',
+              message: 'Failed to save custom flashcard. Please try again.',
+              buttons: ['OK']
+            });
+            await alert.present();
           }
 
           // Notify app listeners (same-device realtime)

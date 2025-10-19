@@ -100,7 +100,7 @@ export class ProgressPage implements OnInit {
    */
   async loadProgressData() {
     try {
-      console.log('📊 Loading progress data...');
+      console.log(' Loading progress data...');
       this.isLoading = true;
 
       // Prefer Firebase. Try to get sessions; if call succeeds we treat Firebase as connected,
@@ -110,9 +110,9 @@ export class ProgressPage implements OnInit {
         sessions = await this.firebaseService.getUserGameSessions();
         this.isFirebaseConnected = true;
         this.dataSource = 'Firebase';
-        console.log(`📊 Fetched ${sessions.length} sessions from Firebase`);
+        console.log(`Fetched ${sessions.length} sessions from Firebase`);
       } catch (fbErr) {
-        console.warn('📊 Firebase fetch failed, falling back to cached/local data', fbErr);
+        console.warn(' Firebase fetch failed, falling back to cached/local data', fbErr);
         this.isFirebaseConnected = false;
         // fallback to cached data
         sessions = this.firebaseService.getCachedData('gameSessions', []);
@@ -126,7 +126,7 @@ export class ProgressPage implements OnInit {
         } else {
           this.dataSource = 'Cached Data';
         }
-        console.log(`📊 Using ${this.dataSource} (${sessions.length})`);
+        console.log(`Using ${this.dataSource} (${sessions.length})`);
       }
 
       // compute stats & chart (respect current selectedPeriod for the cards/stats)
@@ -140,9 +140,9 @@ export class ProgressPage implements OnInit {
         // Update Firebase stats with comprehensive data
         try {
           await this.updateFirebaseStats(sessions || []);
-          console.log('✅ Firebase stats update completed successfully');
+          console.log('Firebase stats update completed successfully');
         } catch (error) {
-          console.error('❌ Firebase stats update failed:', error);
+          console.error(' Firebase stats update failed:', error);
         }
       } else {
         // zeroed out if empty
@@ -153,9 +153,9 @@ export class ProgressPage implements OnInit {
         // Still update Firebase with zero stats
         try {
           await this.updateFirebaseStats([]);
-          console.log('✅ Firebase stats update completed (zero stats)');
+          console.log('Firebase stats update completed (zero stats)');
         } catch (error) {
-          console.error('❌ Firebase stats update failed (zero stats):', error);
+          console.error('Firebase stats update failed (zero stats):', error);
         }
       }
 
@@ -222,7 +222,7 @@ export class ProgressPage implements OnInit {
         console.log('🔄 No sessions found for force update');
       }
     } catch (error) {
-      console.error('❌ Force update failed:', error);
+      console.error('Force update failed:', error);
     }
   }
 
@@ -258,7 +258,7 @@ export class ProgressPage implements OnInit {
 
       console.log('📊 Successfully updated Firebase stats');
     } catch (error) {
-      console.error('❌ Failed to update Firebase stats:', error);
+      console.error('Failed to update Firebase stats:', error);
     }
   }
 
@@ -729,9 +729,9 @@ if (this.selectedPeriod === 'month') {
       } else if (this.chartLoaded) {
         await this.createChart();
       }
-      console.log('✅ Progress data refreshed');
+      console.log('Progress data refreshed');
     } catch (error) {
-      console.error('❌ Error refreshing progress data:', error);
+      console.error('Error refreshing progress data:', error);
     }
   }
 
@@ -827,7 +827,7 @@ if (this.selectedPeriod === 'month') {
     sessions.push(sessionWithTimestamp);
     localStorage.setItem(key, JSON.stringify(sessions));
 
-    console.log('✅ Game session saved (Firebase + Local Storage)', sessionWithTimestamp);
+    console.log('Game session saved (Firebase + Local Storage)', sessionWithTimestamp);
 
     // Auto-refresh progress if instance is passed
     if (progressPageInstance) {

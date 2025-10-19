@@ -297,6 +297,14 @@ export class PlacesPage implements OnInit, OnDestroy {
                 this.stopAudio();
               }
 
+              // Show success confirmation
+              const successAlert = await this.alertCtrl.create({
+                header: 'Success!',
+                message: 'Place deleted successfully!',
+                buttons: ['OK']
+              });
+              await successAlert.present();
+
               // Notify other pages that a card was deleted
               window.dispatchEvent(new CustomEvent('card-deleted', { 
                 detail: { cardId: this.currentCard?.id, category: 'places' } 
@@ -354,7 +362,7 @@ export class PlacesPage implements OnInit, OnDestroy {
     try {
       this.flashcardsUnsub?.();
       // Use structured + flat merged game subscription for Places category
-      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.((all: any[]) => {
+      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.(async (all: any[]) => {
         const places = (all || []).filter((c: any) => (c?.category || '').toLowerCase() === 'places');
         const seen = new Set<string>();
         const mapped = places

@@ -171,9 +171,9 @@ export class WordAssociationPage implements OnInit {
     // Save to Firebase using the progress page helper
     try {
       await ProgressPage.saveGameSession(this.firebaseService, sessionData);
-      console.log('✅ Word Association session saved to Firebase');
+      console.log('Word Association session saved to Firebase');
     } catch (error) {
-      console.error('❌ Error saving Word Association session:', error);
+      console.error('Error saving Word Association session:', error);
     }
   }
 

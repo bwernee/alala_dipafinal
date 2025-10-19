@@ -2,7 +2,7 @@
 
 .progress-screen {
   --ion-background-color: transparent;
-  background: linear-gradient(135deg, #e8f2ff 0%, #f0f7ff 50%, #f8fbff 100%);
+  background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
   font-family: 'Inter', sans-serif;
   min-height: 100vh;
   position: relative;
@@ -41,8 +41,8 @@
         transition: all 0.3s ease;
 
         &.segment-button-checked {
-          background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-          color: #ffffff;
+          background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+          color: #2b0450;
           transform: scale(1.02);
         }
       }
@@ -69,6 +69,11 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
+        
+        ion-icon {
+          font-size: 18px;
+          color: #1e293b;
+        }
       }
 
       p {
@@ -219,11 +224,23 @@
   // Clean stats grid
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr); /* 2x2 grid for desktop */
     gap: 16px;
     margin: 0 20px 30px 20px;
     position: relative;
     z-index: 10;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 0 16px 20px 16px;
+    }
+    
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 0 12px 16px 12px;
+    }
   }
 
   .stat-card {
@@ -237,6 +254,8 @@
     position: relative;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    min-width: 0; /* Prevents overflow */
+    overflow: hidden; /* Ensures content doesn't overflow */
 
     &:hover {
       transform: translateY(-2px);
@@ -245,25 +264,33 @@
     }
 
     .stat-icon {
-      font-size: 32px;
-      width: 60px;
-      height: 60px;
+      font-size: 28px;
+      width: 56px;
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 12px;
       position: relative;
+      flex-shrink: 0; /* Prevents icon from shrinking */
+      
+      ion-icon {
+        font-size: 24px;
+        color: #2b0450;
+      }
     }
 
     .stat-content {
       flex: 1;
+      min-width: 0; /* Allows text to wrap properly */
 
       h3 {
         font-family: 'Inter', sans-serif;
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 700;
         margin: 0 0 4px 0;
         color: #1e293b;
+        line-height: 1.2;
       }
 
       p {
@@ -273,27 +300,29 @@
         font-weight: 500;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        line-height: 1.3;
+        word-wrap: break-word;
       }
     }
 
     &.accuracy .stat-icon {
-      background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-      color: #ffffff;
+      background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+      color: #2b0450;
     }
 
     &.time .stat-icon {
-      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      color: #ffffff;
+      background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+      color: #2b0450;
     }
 
     &.cards .stat-icon {
-      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      color: #ffffff;
+      background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+      color: #2b0450;
     }
 
     &.skipped .stat-icon {
-      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-      color: #ffffff;
+      background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+      color: #2b0450;
     }
   }
 
@@ -313,6 +342,15 @@
       color: #1e293b;
       text-align: center;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+
+      ion-icon {
+        font-size: 20px;
+        color: #1e293b;
+      }
 
       &::after {
         content: '';
@@ -322,7 +360,7 @@
         transform: translateX(-50%);
         width: 60px;
         height: 2px;
-        background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
+        background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
         border-radius: 1px;
       }
     }
@@ -360,7 +398,7 @@
         ion-icon {
           font-size: 48px;
           margin-bottom: 16px;
-          color: #667eea;
+          color: #bfa2f8;
         }
 
         p {
@@ -462,6 +500,35 @@
     gap: 16px;
   }
 
+  // Cards container for side-by-side layout
+  .cards-container {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    margin-bottom: 100px; // Add bottom margin to ensure content is visible above tab bar
+    padding: 0 16px;
+    
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 16px;
+      padding: 0 12px;
+      margin-bottom: 120px; // Extra margin on mobile for better spacing
+    }
+    
+    @media (min-width: 1200px) {
+      gap: 24px;
+      padding: 0 24px;
+      margin-bottom: 120px; // Extra margin on larger screens
+    }
+  }
+
+  // Individual sections within cards container
+  .category-section,
+  .session-section {
+    flex: 1;
+    min-width: 0; // Prevents flex items from overflowing
+  }
+
   // Button containers and cards
   .category-performance-button-container,
   .recent-sessions-button-container {
@@ -483,7 +550,7 @@
     overflow: hidden;
     min-height: 180px;
     width: 100%;
-    max-width: 300px;
+    max-width: 100%; // Allow cards to fill available space
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -536,6 +603,11 @@
   .recent-sessions-icon {
     font-size: 48px;
     margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 48px;
+      color: #1e293b;
+    }
   }
 
   .category-performance-card h3,
@@ -556,8 +628,8 @@
 
   .category-performance-card .play-button,
   .recent-sessions-card .play-button {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
+    background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+    color: #2b0450;
     padding: 12px 18px;
     border-radius: 24px;
     font-size: 13px;
@@ -567,7 +639,7 @@
     justify-content: center;
     gap: 6px;
     margin-top: auto;
-    box-shadow: 0 6px 18px rgba(102,126,234,.45);
+    box-shadow: 0 6px 18px rgba(146,92,194,0.12);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
   }
 
@@ -579,7 +651,7 @@
   .category-performance-card:hover .play-button,
   .recent-sessions-card:hover .play-button {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(102,126,234,.6);
+    box-shadow: 0 8px 25px rgba(146,92,194,0.2);
   }
 
   .session-item {
@@ -608,7 +680,7 @@
 
       ion-icon {
         font-size: 14px;
-        color: #667eea;
+        color: #bfa2f8;
       }
     }
 
@@ -628,18 +700,18 @@
           font-family: 'Inter', sans-serif;
 
           &.excellent {
-            background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-            color: white;
+            background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+            color: #2b0450;
           }
 
           &.good {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
+            background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+            color: #2b0450;
           }
 
           &.needs-improvement {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
+            background: linear-gradient(90deg, #bfa2f8, #e8c9ff);
+            color: #2b0450;
           }
         }
       }
@@ -663,7 +735,7 @@
 
     ion-spinner {
       margin-bottom: 20px;
-      --color: #667eea;
+      --color: #bfa2f8;
     }
 
     p {
@@ -684,7 +756,7 @@
 
     ion-icon {
       font-size: 48px;
-      color: #667eea;
+      color: #bfa2f8;
       margin-bottom: 16px;
     }
 
@@ -728,10 +800,10 @@
 
 /* ==== Header (same style as Home header) ==== */
 .app-header ion-toolbar {
-  --background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-  --color: #fff;
+  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  --color: #1e293b;
   --min-height: 64px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
 }
 .app-title {
@@ -744,28 +816,28 @@
   --border-radius: 18px;
   height: 34px;
   display: flex; align-items: center; gap: 6px;
-  color: #fff; padding: 0 10px;
+  color: #1e293b; padding: 0 10px;
   font-size: 12px; font-weight: 700;
 }
 .mode-toggle ion-icon { font-size: 16px; }
 .mode-toggle:hover { background: rgba(255,255,255,0.25); }
-.icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
+.icon-btn { --background: transparent; color: #1e293b; margin-left: 4px; }
 .icon-btn ion-icon { font-size: 22px; }
 
 /* Add bottom padding so content isn't hidden behind footer */
-.progress-screen { padding-bottom: 110px; }
+.progress-screen { padding-bottom: 140px; }
 
-/* ==== Footer (same as Home footer) ==== */
+/* ==== Footer (matching header gradient) ==== */
 .tab-footer {
   position: fixed; bottom: 0; left: 0; right: 0;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-  border-top: 2px solid #667eea;
-  box-shadow: 0 -8px 32px rgba(102,126,234,.3);
+  background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  border-top: 2px solid #cbd5e1;
+  box-shadow: 0 -8px 32px rgba(0,0,0,.1);
   z-index: 1000;
 }
 .tab-footer::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, #667eea, transparent);
+  background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
 }
 .tab-footer .tab-nav {
   display: flex; height: 70px; align-items: center; position: relative; padding: 0 10px;
@@ -780,42 +852,42 @@
 .tab-footer .tab-item::before {
   content: '';
   position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 0; height: 2px; background: #667eea; transition: width .25s ease;
+  width: 0; height: 2px; background: #475569; transition: width .25s ease;
 }
 .tab-footer ion-icon {
-  font-size: 28px; color: #c7cee2; transition: all .25s ease;
-  filter: drop-shadow(0 0 8px rgba(102,126,234,0));
+  font-size: 28px; color: #1e293b; transition: all .25s ease;
+  filter: drop-shadow(0 0 8px rgba(0,0,0,0.1));
 }
 .tab-footer .tab-item span {
-  font-size: 12px; color: #c7cee2; font-weight: 800; letter-spacing: .3px;
+  font-size: 12px; color: #1e293b; font-weight: 800; letter-spacing: .3px;
   text-transform: none; transition: color .25s ease;
 }
 .tab-footer .tab-item:hover {
-  background: rgba(102,126,234,.1); transform: translateY(-2px);
+  background: rgba(30,41,59,.1); transform: translateY(-2px);
 }
 .tab-footer .tab-item:hover::before { width: 36px; }
 .tab-footer .tab-item:hover ion-icon {
-  color: #8ea2ff; filter: drop-shadow(0 0 10px rgba(102,126,234,.5)); transform: scale(1.06);
+  color: #475569; filter: drop-shadow(0 0 10px rgba(71,85,105,.3)); transform: scale(1.06);
 }
-.tab-footer .tab-item:hover span { color: #8ea2ff; }
+.tab-footer .tab-item:hover span { color: #475569; }
 
 .tab-footer .tab-item.active:not(.center-home) {
-  background: rgba(102,126,234,.14);
+  background: rgba(30,41,59,.14);
 }
 .tab-footer .tab-item.active:not(.center-home)::before { width: 44px; }
 .tab-footer .tab-item.active:not(.center-home) ion-icon {
-  color: #a7b6ff; filter: drop-shadow(0 0 12px rgba(102,126,234,.6)); transform: scale(1.08);
+  color: #334155; filter: drop-shadow(0 0 12px rgba(51,65,85,.4)); transform: scale(1.08);
 }
-.tab-footer .tab-item.active:not(.center-home) span { color: #a7b6ff; }
+.tab-footer .tab-item.active:not(.center-home) span { color: #334155; }
 
 /* Center home circle */
 .tab-footer .tab-item.center-home .home-circle {
   width: 68px; height: 68px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: linear-gradient(135deg, #667eea 0%, #e0ccf4 50%, #f093fb 100%);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 0 20px rgba(102,126,234,.6), 0 0 40px rgba(102,126,234,.4), inset 0 2px 10px rgba(255,255,255,.2);
-  border: 3px solid #1a1a2e; margin-top: -15px; position: relative;
+  border: 3px solid #e8c9ff; margin-top: -15px; position: relative;
 }
 .tab-footer .tab-item.center-home .home-circle ion-icon { font-size: 28px; color: #fff; }
 
@@ -823,7 +895,7 @@
 
 /* Mobile tweaks */
 @media (max-width: 480px) {
-  .progress-screen { padding-bottom: 130px; }
+  .progress-screen { padding-bottom: 150px; }
   
   // Custom date range mobile adjustments
   .custom-range {
@@ -866,7 +938,7 @@
   
   .tab-footer .tab-nav { height: 65px; padding: 0 5px; }
   .tab-footer .tab-item.center-home .home-circle {
-    width: 62px; height: 62px; border: 2px solid #1a1a2e; margin-top: -12px;
+    width: 62px; height: 62px; border: 2px solid #e8c9ff; margin-top: -12px;
   }
 }
 

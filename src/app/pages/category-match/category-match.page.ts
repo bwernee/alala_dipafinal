@@ -413,9 +413,9 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
     // Dispatch a custom event to notify other pages
     window.dispatchEvent(new CustomEvent('categoryMatchFinished', { detail: sessionData }));
 
-    console.log('✅ Category Match session saved and event emitted');
+    console.log('Category Match session saved and event emitted');
   } catch (error) {
-    console.error('❌ Error saving Category Match session:', error);
+    console.error('Error saving Category Match session:', error);
   }
 
   this.showResult = false;

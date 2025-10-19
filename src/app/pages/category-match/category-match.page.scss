@@ -2,8 +2,8 @@
 
 /* ====== SHARED HEADER (same as Home) ====== */
 .app-header ion-toolbar {
-  --background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-  --color: #fff;
+  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  --color: #1e293b;
   --min-height: 64px;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
@@ -13,17 +13,17 @@
   --background: rgba(255,255,255,0.15);
   --border-radius: 18px;
   height: 34px; display: flex; align-items: center; gap: 6px;
-  color: #fff; padding: 0 10px; font-size: 12px; font-weight: 700;
+  color: #1e293b; padding: 0 10px; font-size: 12px; font-weight: 700;
 }
 .mode-toggle ion-icon { font-size: 16px; }
 .mode-toggle:hover { background: rgba(255,255,255,0.25); }
-.icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
+.icon-btn { --background: transparent; color: #1e293b; margin-left: 4px; }
 .icon-btn ion-icon { font-size: 22px; }
 
 /* ====== LIGHT BACKGROUND (same as Home) ====== */
 .game-home-screen {
   --ion-background-color: transparent;
-  background: linear-gradient(135deg, #e8f2ff 0%, #f0f7ff 50%, #f8fbff 100%);
+  background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
   font-family: 'Nunito', sans-serif;
 
   min-height: auto; height: auto;

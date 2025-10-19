@@ -134,9 +134,9 @@ export class MemoryMatchingPage implements OnInit {
     // Save to Firebase using the progress page helper
     try {
       await ProgressPage.saveGameSession(this.firebaseService, sessionData);
-      console.log('✅ Memory Matching session saved to Firebase');
+      console.log('Memory Matching session saved to Firebase');
     } catch (error) {
-      console.error('❌ Error saving Memory Matching session:', error);
+      console.error('Error saving Memory Matching session:', error);
     }
   }
 

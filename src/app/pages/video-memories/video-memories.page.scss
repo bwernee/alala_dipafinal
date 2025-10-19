@@ -2,8 +2,8 @@
 
 /* ===== Header ===== */
 .app-header ion-toolbar {
-  --background: #000;
-  --color: #fff;
+  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  --color: #1e293b;
   --min-height: 64px;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
@@ -12,9 +12,9 @@
   font-weight: 900; 
   font-size: 20px; 
   letter-spacing: .5px; 
-  color: #fff;
+  color: #1e293b;
 }
-.icon-btn { --background: transparent; color: #fff; margin-left: 4px; }
+.icon-btn { --background: transparent; color: #1e293b; margin-left: 4px; }
 .icon-btn ion-icon { font-size: 22px; }
 
 /* ===== Main Page Header ===== */

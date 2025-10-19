@@ -119,7 +119,7 @@ export class PeoplePage implements OnInit, OnDestroy {
     try {
       this.flashcardsUnsub?.();
       // Use structured game flashcards subscription (merges structured + flat paths)
-      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.((all: any[]) => {
+      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.(async (all: any[]) => {
         // Filter for builtin People category
         const people = (all || []).filter((c: any) => (c?.category || '').toLowerCase() === 'people');
         // Map to local shape and de-duplicate by label+image
@@ -349,6 +349,14 @@ export class PeoplePage implements OnInit, OnDestroy {
               this.currentCard = null;
               this.stopAudio();
             }
+
+            // Show success confirmation
+            const successAlert = await this.alertCtrl.create({
+              header: 'Success!',
+              message: 'Person deleted successfully!',
+              buttons: ['OK']
+            });
+            await successAlert.present();
           } catch (err) {
             console.error('Failed to delete card:', err);
             const errorAlert = await this.alertCtrl.create({

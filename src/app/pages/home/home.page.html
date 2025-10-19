@@ -38,53 +38,54 @@
   </div>
 
   <div class="floating-elements">
-    <div class="floating-emoji emoji-1">🧠</div>
-    <div class="floating-emoji emoji-2">💭</div>
-    <div class="floating-emoji emoji-3">❤️</div>
-    <div class="floating-emoji emoji-4">🌟</div>
-  </div>
-
-
-  <!-- Profile Header -->
-<div class="game-header">
-  <div class="profile-bubble">
-    <!-- round avatar; no CSS changes needed because ion-avatar is circular -->
-    <ion-avatar class="profile-avatar">
-      <img [src]="userPhoto" alt="Profile" />
-    </ion-avatar>
-
-    <div class="welcome-badge">
-      <h1>Welcome Back{{ userName ? (', ' + userName) : '!' }}</h1>
-      <p>Ready to explore your memories?</p>
+    <div class="floating-emoji emoji-1">
+      <ion-icon name="brain-outline"></ion-icon>
+    </div>
+    <div class="floating-emoji emoji-2">
+      <ion-icon name="chatbubble-outline"></ion-icon>
+    </div>
+    <div class="floating-emoji emoji-3">
+      <ion-icon name="heart-outline"></ion-icon>
+    </div>
+    <div class="floating-emoji emoji-4">
+      <ion-icon name="star-outline"></ion-icon>
     </div>
   </div>
-</div>
 
 
   <!-- Quick Progress Summary (hidden in Patient Mode) -->
   <div class="game-section" *ngIf="!isPatientMode">
     <div class="section-header-text">
-      <h2>📊 Today's Progress</h2>
+      <h2>
+        <ion-icon name="analytics-outline"></ion-icon>
+        Today's Progress
+      </h2>
       <p>Quick overview of your activity</p>
     </div>
     <div class="progress-summary-card">
       <div class="summary-stats">
         <div class="summary-stat">
-          <div class="stat-icon">🎯</div>
+          <div class="stat-icon">
+            <ion-icon name="target-outline"></ion-icon>
+          </div>
           <div class="stat-info">
             <span class="stat-number">{{ todayStats.accuracy }}%</span>
             <span class="stat-label">Accuracy</span>
           </div>
         </div>
         <div class="summary-stat">
-          <div class="stat-icon">📚</div>
+          <div class="stat-icon">
+            <ion-icon name="library-outline"></ion-icon>
+          </div>
           <div class="stat-info">
             <span class="stat-number">{{ todayStats.cardsToday }}</span>
             <span class="stat-label">Cards</span>
           </div>
         </div>
         <div class="summary-stat">
-          <div class="stat-icon">⏱️</div>
+          <div class="stat-icon">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
           <div class="stat-info">
             <span class="stat-number">{{ todayStats.avgTime }}s</span>
             <span class="stat-label">Avg Time</span>
@@ -98,65 +99,52 @@
     </div>
   </div>
 
-  <!-- Top Row: Memory Categories and Media Albums Side by Side -->
-  <div class="game-section top-row-section">
-    <div class="side-by-side-container">
-      <!-- Memory Categories -->
-      <div class="half-section">
-        <div class="section-header-text">
-        
+  <!-- Stacked primary cards (one row each) -->
+  <div class="game-section cards-list cards-list-spaced">
+    <div class="card-row">
+      <div class="memory-categories-card" routerLink="/memory-categories" role="button" tabindex="0" aria-label="Open Memory Categories">
+        <div class="card-glow"></div>
+        <div class="memory-categories-icon" aria-hidden="true">
+          <ion-icon name="albums-outline" class="card-icon" aria-hidden="true"></ion-icon>
         </div>
-        <div class="memory-categories-button-container">
-          <div class="memory-categories-card" routerLink="/memory-categories">
-            <div class="card-glow"></div>
-            <div class="memory-categories-icon">🧠</div>
-            <h3>Memory Categories</h3>
-            <p>People, Places, Objects</p>
-            <div class="play-button">
-              <ion-icon name="play"></ion-icon>
-              Explore
-            </div>
-          </div>
+        <div class="card-body">
+          <h3>Memory Categories</h3>
+          <p>People, Places, Objects</p>
         </div>
-      </div>
-
-      <!-- Media Albums -->
-      <div class="half-section">
-        <div class="section-header-text">
-
-        </div>
-        <div class="media-albums-button-container">
-          <div class="media-albums-card" routerLink="/media-albums">
-            <div class="card-glow"></div>
-            <div class="media-albums-icon">📸</div>
-            <h3>Media Albums</h3>
-            <p>Photos & Videos Collection</p>
-            <div class="play-button">
-              <ion-icon name="play"></ion-icon>
-              Browse
-            </div>
-          </div>
+        <div class="play-button">
+          <span>Explore</span>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Bottom Row: Brain Games Centered -->
-  <div class="game-section bottom-row-section">
-    <div class="centered-container">
-      <div class="section-header-text">
-
+    <div class="card-row">
+      <div class="media-albums-card" routerLink="/media-albums" role="button" tabindex="0" aria-label="Open Media Albums">
+        <div class="card-glow"></div>
+        <div class="media-albums-icon" aria-hidden="true">
+          <ion-icon name="images-outline" class="card-icon" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="card-body">
+          <h3>Media Albums</h3>
+          <p>Photos & Videos Collection</p>
+        </div>
+        <div class="play-button">
+          <span>Browse</span>
+        </div>
       </div>
-      <div class="brain-games-button-container">
-        <div class="brain-games-card" routerLink="/brain-games">
-          <div class="card-glow"></div>
-          <div class="brain-games-icon">🎮</div>
+    </div>
+
+    <div class="card-row">
+      <div class="brain-games-card" routerLink="/brain-games" role="button" tabindex="0" aria-label="Open Brain Games">
+        <div class="card-glow"></div>
+        <div class="brain-games-icon" aria-hidden="true">
+          <ion-icon name="game-controller-outline" class="card-icon" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="card-body">
           <h3>Brain Games</h3>
           <p>Fun Cognitive Exercises</p>
-          <div class="play-button">
-            <ion-icon name="play"></ion-icon>
-            Play
-          </div>
+        </div>
+        <div class="play-button">
+          <span>Play</span>
         </div>
       </div>
     </div>

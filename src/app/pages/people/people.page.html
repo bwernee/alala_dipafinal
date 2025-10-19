@@ -34,7 +34,7 @@
     <div class="floating-emoji emoji-4">🌟</div>
   </div>
 
-  <div class="page-body">
+  <div class="page-body" style="padding-bottom: 80px;">
     <!-- Empty State -->
     <div *ngIf="!currentCard" class="empty-state-wrapper">
       <div class="empty-state">
@@ -55,6 +55,26 @@
         <div class="name-tag" [title]="currentCard.label || 'Unnamed'">
           {{ currentCard.label || 'Unnamed' }}
         </div>
+        
+        <!-- Edit and Delete buttons aligned with name -->
+        <div class="name-actions" *ngIf="currentCard && !isPatientMode">
+          <button
+            type="button"
+            class="edit-chip"
+            aria-label="Edit"
+            (click)="editCurrentCard()"
+            title="Edit">
+            <ion-icon name="create-outline"></ion-icon>
+          </button>
+          <button
+            type="button"
+            class="delete-chip"
+            aria-label="Delete"
+            (click)="deleteCurrentCard()"
+            title="Delete">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
       </div>
 
       <!-- Image -->
@@ -64,30 +84,6 @@
             [src]="currentCard.image"
             [alt]="currentCard.label || 'Person'"
           />
-
-          <!-- Delete “×” overlay (hidden in Patient Mode) -->
-          <button
-            type="button"
-            class="delete-chip"
-            aria-label="Delete"
-            (click)="deleteCurrentCard()"
-            *ngIf="currentCard && !isPatientMode"
-            title="Delete"
-          >
-            &times;
-          </button>
-
-          <!-- Edit "✎" overlay (hidden in Patient Mode) -->
-          <button
-            type="button"
-            class="edit-chip"
-            aria-label="Edit"
-            (click)="editCurrentCard()"
-            *ngIf="currentCard && !isPatientMode"
-            title="Edit"
-          >
-            ✎
-          </button>
         </div>
       </div>
 
@@ -95,9 +91,10 @@
       <div class="area area-controls">
         <ion-button
           shape="round"
-          fill="solid"
-          color="light"
-          class="play-btn big-round"
+         x
+          color="dark"
+          size="large"
+          class="play-btn"
           (click)="toggleAudio()"
           [disabled]="!currentCard.audio"
         >
@@ -107,7 +104,7 @@
 
       <!-- Slider + Duration -->
       <div class="area area-timeline">
-        <div class="audio-timeline" [class.disabled]="!currentCard.audio">
+        <div class="audio-timeline" [class.disabled]="!currentCard.audio" style="padding: 0 16px;">
           <ion-range
             [min]="0"
             [max]="duration"

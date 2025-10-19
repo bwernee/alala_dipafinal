@@ -62,7 +62,10 @@
     <!-- Custom Date Range (only show when custom is selected) -->
     <div class="custom-range" *ngIf="selectedPeriod === 'custom'">
       <div class="custom-range-header">
-        <h3>📅 Select Date Range</h3>
+        <h3>
+          <ion-icon name="calendar-outline"></ion-icon>
+          Select Date Range
+        </h3>
         <p>Choose your custom time period</p>
       </div>
       
@@ -121,7 +124,9 @@
     <!-- Overall Stats Cards -->
     <div class="stats-grid">
       <div class="stat-card accuracy">
-        <div class="stat-icon">🎯</div>
+        <div class="stat-icon">
+          <ion-icon name="target-outline"></ion-icon>
+        </div>
         <div class="stat-content">
           <h3>{{ overallStats.accuracy }}%</h3>
           <p>Overall Accuracy</p>
@@ -129,7 +134,9 @@
       </div>
 
       <div class="stat-card time">
-        <div class="stat-icon">⏱️</div>
+        <div class="stat-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
         <div class="stat-content">
           <h3>{{ overallStats.avgTimePerCard }}s</h3>
           <p>Avg Time/Card</p>
@@ -137,7 +144,9 @@
       </div>
 
       <div class="stat-card cards">
-        <div class="stat-icon">📚</div>
+        <div class="stat-icon">
+          <ion-icon name="library-outline"></ion-icon>
+        </div>
         <div class="stat-content">
           <h3>{{ overallStats.totalCards }}</h3>
           <p>Cards Reviewed</p>
@@ -145,7 +154,9 @@
       </div>
 
       <div class="stat-card skipped">
-        <div class="stat-icon">⏭️</div>
+        <div class="stat-icon">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </div>
         <div class="stat-content">
           <h3>{{ overallStats.skippedCards }}</h3>
           <p>Cards Skipped</p>
@@ -168,42 +179,54 @@
       </div>
     </div>
 
-    <!-- Category Performance -->
-    <div class="category-section">
-      <div class="section-header-text">
-        <h2>📊 Category Performance</h2>
-      </div>
-      
-      <div class="category-performance-button-container">
-        <div class="category-performance-card" routerLink="/category-performance">
-          <div class="card-glow"></div>
-          <div class="category-performance-icon">📊</div>
-         
-          <p>Performance by Category</p>
-          <div class="play-button">
-            <ion-icon name="analytics"></ion-icon>
-            View
+    <!-- Category Performance and Recent Sessions - Side by Side -->
+    <div class="cards-container">
+      <!-- Category Performance -->
+      <div class="category-section">
+        <div class="section-header-text">
+          <h2>
+            <ion-icon name="analytics-outline"></ion-icon>
+            Category Performance
+          </h2>
+        </div>
+        
+        <div class="category-performance-button-container">
+          <div class="category-performance-card" routerLink="/category-performance">
+            <div class="card-glow"></div>
+            <div class="category-performance-icon">
+              <ion-icon name="analytics-outline"></ion-icon>
+            </div>
+           
+            <p>Performance by Category</p>
+            <div class="play-button">
+              <ion-icon name="analytics"></ion-icon>
+              View
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Recent Sessions -->
-    <div class="session-section">
-      <div class="section-header-text">
-        <h2>📅 Recent Sessions</h2>
-    
-      </div>
-      
-      <div class="recent-sessions-button-container">
-        <div class="recent-sessions-card" routerLink="/recent-sessions">
-          <div class="card-glow"></div>
-          <div class="recent-sessions-icon">📅</div>
-       
-          <p>Session History</p>
-          <div class="play-button">
-            <ion-icon name="time"></ion-icon>
-            View
+      <!-- Recent Sessions -->
+      <div class="session-section">
+        <div class="section-header-text">
+          <h2>
+            <ion-icon name="calendar-outline"></ion-icon>
+            Recent Sessions
+          </h2>
+        </div>
+        
+        <div class="recent-sessions-button-container">
+          <div class="recent-sessions-card" routerLink="/recent-sessions">
+            <div class="card-glow"></div>
+            <div class="recent-sessions-icon">
+              <ion-icon name="calendar-outline"></ion-icon>
+            </div>
+         
+            <p>Session History</p>
+            <div class="play-button">
+              <ion-icon name="time"></ion-icon>
+              View
+            </div>
           </div>
         </div>
       </div>

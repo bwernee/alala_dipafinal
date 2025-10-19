@@ -164,33 +164,50 @@ export class MediaService {
 
   /* -------------------- PICK AUDIO FILE -------------------- */
   async pickAudioFile(): Promise<{ url: string; base64?: string; mimeType: string; fileName?: string }> {
-    const result = await FilePicker.pickFiles({ types: ['audio/*'] });
-    if (!result.files?.length) throw new Error('No audio selected');
-    const f = result.files[0];
+    try {
+      console.log('MediaService: Starting file picker...');
+      const result = await FilePicker.pickFiles({ types: ['audio/*'] });
+      console.log('MediaService: File picker result:', result);
+      
+      if (!result.files?.length) {
+        console.log('MediaService: No files selected');
+        throw new Error('No audio selected');
+      }
+      
+      const f = result.files[0];
+      console.log('MediaService: Selected file:', f);
 
-    // Web: Blob available - convert to data URL for persistent storage
-    if ((f as any).blob) {
-      const blob: Blob = (f as any).blob;
-      const base64 = await this.blobToDataUrl(blob);
-      // Return data URL as both url and base64 for persistent storage
-      return { url: base64, base64, mimeType: f.mimeType || blob.type || 'audio/mpeg', fileName: f.name };
+      // Web: Blob available - convert to data URL for persistent storage
+      if ((f as any).blob) {
+        console.log('MediaService: Processing blob file');
+        const blob: Blob = (f as any).blob;
+        const base64 = await this.blobToDataUrl(blob);
+        // Return data URL as both url and base64 for persistent storage
+        return { url: base64, base64, mimeType: f.mimeType || blob.type || 'audio/mpeg', fileName: f.name };
+      }
+
+      // Base64 provided by plugin - already in data URL format
+      if ((f as any).data) {
+        console.log('MediaService: Processing base64 data');
+        const dataUrl = (f as any).data.startsWith('data:')
+          ? (f as any).data
+          : `data:${f.mimeType || 'audio/mpeg'};base64,${(f as any).data}`;
+        return { url: dataUrl, base64: dataUrl, mimeType: f.mimeType || 'audio/mpeg', fileName: f.name };
+      }
+
+      // Native path → convert for WebView playback
+      if (f.path) {
+        console.log('MediaService: Processing native path');
+        const webviewUrl = Capacitor.convertFileSrc(f.path);
+        return { url: webviewUrl, mimeType: f.mimeType || 'audio/mpeg', fileName: f.name };
+      }
+
+      console.error('MediaService: Unsupported file payload:', f);
+      throw new Error('Unsupported file payload from picker');
+    } catch (error) {
+      console.error('MediaService: File picker error:', error);
+      throw error;
     }
-
-    // Base64 provided by plugin - already in data URL format
-    if ((f as any).data) {
-      const dataUrl = (f as any).data.startsWith('data:')
-        ? (f as any).data
-        : `data:${f.mimeType || 'audio/mpeg'};base64,${(f as any).data}`;
-      return { url: dataUrl, base64: dataUrl, mimeType: f.mimeType || 'audio/mpeg', fileName: f.name };
-    }
-
-    // Native path → convert for WebView playback
-    if (f.path) {
-      const webviewUrl = Capacitor.convertFileSrc(f.path);
-      return { url: webviewUrl, mimeType: f.mimeType || 'audio/mpeg', fileName: f.name };
-    }
-
-    throw new Error('Unsupported file payload from picker');
   }
 
   /* -------------------- INTERNAL -------------------- */

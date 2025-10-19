@@ -115,7 +115,7 @@ export class MemoryCategoriesPage implements OnInit, OnDestroy {
             try {
               // Delete all flashcards from this category in Firebase
               await this.firebaseService.deleteFlashcardsByCategory(cat.name);
-              console.log('✅ Flashcards deleted from Firebase for category:', cat.name);
+              console.log('Flashcards deleted from Firebase for category:', cat.name);
 
               // Remove category from local storage
               this.userCategories = this.userCategories.filter(c => c.id !== cat.id);
@@ -126,7 +126,7 @@ export class MemoryCategoriesPage implements OnInit, OnDestroy {
               const uid = user ? user.uid : 'anon';
               const cardsKey = `alala_cards_${cat.id}_${uid}`;
               localStorage.removeItem(cardsKey);
-              console.log('✅ Local flashcard storage cleaned for category:', cat.id);
+              console.log('Local flashcard storage cleaned for category:', cat.id);
 
               this.presentToast('Category and flashcards removed', 'success');
             } catch (err) {

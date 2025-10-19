@@ -2,8 +2,8 @@
 
 /* ===== Header ===== */
 ion-header ion-toolbar {
-  --background: linear-gradient(135deg, #8b9dc3 0%, #9bb5d1 100%);
-  --color: #fff;
+  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
+  --color: #1e293b;
   --min-height: 64px;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   padding: 0 8px;
@@ -19,13 +19,13 @@ ion-header ion-title {
   font-weight: 900;
   font-size: 20px;
   letter-spacing: .5px;
-  color: #fff;
+  color: #1e293b;
 }
 
 /* ===== Background ===== */
 .category-performance-screen {
   --ion-background-color: transparent;
-  background: linear-gradient(135deg, #e8f2ff 0%, #f0f7ff 50%, #f8fbff 100%);
+  background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
   font-family: 'Nunito', sans-serif;
 
   min-height: auto;

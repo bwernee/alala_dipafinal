@@ -12,33 +12,9 @@
 <ion-content class="add-flashcard-page" [scrollY]="true">
   <div class="form-wrapper">
 
-    <!-- Fixed/Sticky target-picker (Built-in vs Your Categories) -->
-<div class="target-picker" role="tablist" aria-label="Save target">
-  <button
-    class="target-tab"
-    [class.active]="activeTarget === 'builtin'"
-    (click)="selectTarget('builtin')"
-    role="tab"
-    [attr.aria-selected]="activeTarget === 'builtin' ? 'true' : 'false'">
-    <ion-icon name="albums-outline"></ion-icon>
-    <span>Built-in</span>
-  </button>
-
-  <button
-    class="target-tab"
-    [class.active]="activeTarget === 'custom'"
-    (click)="selectTarget('custom')"
-    role="tab"
-    [attr.aria-selected]="activeTarget === 'custom' ? 'true' : 'false'">
-    <ion-icon name="folder-open-outline"></ion-icon>
-    <span>Your Categories</span>
-  </button>
-</div>
-
-
     <!-- Built-in category indicator (no dropdown; inferred from where Add was clicked) -->
     <div class="section" *ngIf="activeTarget === 'builtin'">
-      <div class="section-title">Built-in Category</div>
+   
       <div class="hint">Saving to: <strong>{{ category | titlecase }}</strong></div>
     </div>
 
@@ -165,17 +141,20 @@
           </ion-button>
 
           <div class="progress-container">
-            <ion-range
-              min="0"
-              [max]="audioDuration"
-              [value]="currentTime"
-              (ionChange)="seekAudio($event)"
-              step="0.01"
-              color="primary">
-            </ion-range>
-            <div class="time-display">
-              <span>{{ formatTime(currentTime) }}</span>
-              <span>{{ formatTime(audioDuration) }}</span>
+            <div class="slider-seeker-row">
+              <ion-range
+                min="0"
+                [max]="audioDuration"
+                [value]="currentTime"
+                (ionChange)="seekAudio($event)"
+                step="0.01"
+                color="primary"
+                class="audio-slider">
+              </ion-range>
+              <div class="time-display">
+                <span>{{ formatTime(currentTime) }}</span>
+                <span>{{ formatTime(audioDuration) }}</span>
+              </div>
             </div>
           </div>
         </div>
