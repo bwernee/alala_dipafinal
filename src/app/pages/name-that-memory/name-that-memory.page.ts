@@ -152,6 +152,10 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     this.isPatientMode = !this.isPatientMode;
     try { localStorage.setItem('patientMode', JSON.stringify(this.isPatientMode)); } catch {}
   }
+  
+  onPatientModeToggle() {
+    this.togglePatientMode();
+  }
   private loadPatientModeFromStorage() {
     try {
       const raw = localStorage.getItem('patientMode');
@@ -573,27 +577,8 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     this.setupNewRun();
   }
 
-  async goBack() {
-    const alert = await this.alertController.create({
-      header: 'End Game?',
-      message: 'Are you sure you want to end the game?',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
-        {
-          text: 'End Game',
-          cssClass: 'danger',
-          handler: () => {
-            this.router.navigate(['/home']);
-          }
-        }
-      ]
-    });
-
-    await alert.present();
+  goBack() {
+    this.router.navigate(['/brain-games']);
   }
 
   /* --------- Progress helpers --------- */

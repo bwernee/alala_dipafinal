@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 import { FirebaseService } from '../../services/firebase.service';
 import { Firestore, doc, getDoc } from '@angular/fire/firestore';
 
@@ -32,6 +33,7 @@ export class ProfilePage implements OnInit {
 
   constructor(
     private location: Location,
+    private router: Router,
     private firebaseService: FirebaseService,
     private firestore: Firestore
   ) {}
@@ -47,9 +49,22 @@ export class ProfilePage implements OnInit {
   }
 
   onPatientModeToggle() {
+    console.log('Patient mode toggle clicked! Current state:', this.isPatientMode);
     this.isPatientMode = !this.isPatientMode;
-    // You can add logic here to handle patient mode toggle
-    console.log('Patient mode toggled:', this.isPatientMode);
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    console.log('New patient mode state:', this.isPatientMode);
+    
+    // Navigate to home page when switching to patient mode
+    if (this.isPatientMode) {
+      console.log('Navigating to home page...');
+      this.router.navigate(['/home']);
+    }
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientModeChanged', { 
+      detail: { isPatientMode: this.isPatientMode } 
+    }));
+    console.log('Event dispatched with state:', this.isPatientMode);
   }
 
   private async loadProfileData() {

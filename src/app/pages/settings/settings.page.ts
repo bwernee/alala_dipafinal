@@ -15,7 +15,6 @@ export class SettingsPage implements OnInit {
   qrCodeData = '';
   qrCodeImage = '';
   showQRCode = false;
-  isPatientMode: boolean = false;
 
   // === Security code (alphanumeric, no vowels/Y, unique locally) ===
   securityCode = '';
@@ -30,7 +29,6 @@ export class SettingsPage implements OnInit {
   maskedPin = '—';
   revealedPin = '';
   showMasked = true;
-  isEditingPassword = false;
 
 
   saving = false;
@@ -59,14 +57,18 @@ export class SettingsPage implements OnInit {
   isScanning = false;
   isAddingContact = false;
 
-  // Dropdown sections state
+  // Patient mode state
+  isPatientMode = false;
+
+  // Section expansion state
   expandedSections: { [key: string]: boolean } = {
-    security: false,
     password: false,
     qr: false,
-    contacts: false,
-    options: false
+    contacts: false
   };
+
+  // Password editing state
+  isEditingPassword = false;
 
   constructor(
     private router: Router,
@@ -77,10 +79,10 @@ export class SettingsPage implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.isPatientMode = localStorage.getItem('patientMode') === 'true';
     this.loadUserDataFromFirebase();
     this.loadPinState();
     this.loadTrustedContacts();
-    this.checkPatientMode();
   }
 
   async loadUserDataFromFirebase() {
@@ -357,7 +359,6 @@ export class SettingsPage implements OnInit {
     localStorage.setItem('caregiverPin', this.form.newPin);
     this.form = { currentPin: '', newPin: '', confirmPin: '' };
     this.showCurrent = this.showNew = this.showConfirm = false;
-    this.isEditingPassword = false; // Close editing mode
 
     this.loadPinState();
     await this.toast(savedPin ? 'Password updated' : 'Password set', 'success');
@@ -565,55 +566,38 @@ export class SettingsPage implements OnInit {
     });
   }
 
-  onPatientModeToggle() {
-    this.isPatientMode = !this.isPatientMode;
-    localStorage.setItem('patientMode', this.isPatientMode.toString());
-    console.log('Patient mode toggled:', this.isPatientMode);
-  }
-
-  startPasswordEdit() {
-    this.isEditingPassword = true;
-    // Clear form when starting to edit
-    this.form = {
-      currentPin: '',
-      newPin: '',
-      confirmPin: ''
-    };
-  }
-
-  cancelPasswordEdit() {
-    this.isEditingPassword = false;
-    // Clear form when canceling
-    this.form = {
-      currentPin: '',
-      newPin: '',
-      confirmPin: ''
-    };
-  }
-
-  private checkPatientMode() {
-    // Check if we're in patient mode
-    const patientMode = localStorage.getItem('patientMode');
-    this.isPatientMode = patientMode === 'true';
-  }
-
-  // Dropdown functionality
+  // Toggle section expansion
   toggleSection(section: string) {
     this.expandedSections[section] = !this.expandedSections[section];
   }
 
-  // New security methods
-  changePassword() {
-    // Navigate to password change page or show modal
-    this.toast('Password change feature coming soon!', 'primary');
+  // Start password editing
+  startPasswordEdit() {
+    this.isEditingPassword = true;
+    this.form = { currentPin: '', newPin: '', confirmPin: '' };
   }
 
-  enableTwoFactor() {
-    this.toast('Two-factor authentication coming soon!', 'primary');
+  // Cancel password editing
+  cancelPasswordEdit() {
+    this.isEditingPassword = false;
+    this.form = { currentPin: '', newPin: '', confirmPin: '' };
+    this.showCurrent = this.showNew = this.showConfirm = false;
   }
 
-  viewLoginHistory() {
-    this.toast('Login history feature coming soon!', 'primary');
+  // Patient mode toggle
+  onPatientModeToggle() {
+    this.isPatientMode = !this.isPatientMode;
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    
+    // Navigate to home page when switching to patient mode
+    if (this.isPatientMode) {
+      this.router.navigate(['/home']);
+    }
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientModeChanged', { 
+      detail: { isPatientMode: this.isPatientMode } 
+    }));
   }
 
 }

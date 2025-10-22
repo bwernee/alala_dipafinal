@@ -1,45 +1,42 @@
-<ion-header class="app-header">
-  <ion-toolbar>
-    <!-- Back button (left) -->
+<ion-header>
+  <ion-toolbar class="app-header">
     <ion-buttons slot="start">
-      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+      <ion-button class="icon-btn" fill="clear" (click)="goBack()">
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-
-    <!-- Title (center) -->
     <ion-title class="app-title">Category Match</ion-title>
-
+    <ion-buttons slot="end">
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="game-home-screen" [fullscreen]="true">
-
-  <!-- Floating Background Elements (same as Home) -->
+<ion-content class="game-home-screen" [scrollY]="true">
+  
+  <!-- Floating Background Elements -->
   <div class="floating-circles">
     <div class="floating-circle circle-1"></div>
     <div class="floating-circle circle-2"></div>
     <div class="floating-circle circle-3"></div>
   </div>
-
   <div class="floating-elements">
-    <div class="floating-emoji emoji-1">🧠</div>
-    <div class="floating-emoji emoji-2">💭</div>
-    <div class="floating-emoji emoji-3">❤️</div>
-    <div class="floating-emoji emoji-4">🌟</div>
+    <div class="floating-emoji emoji-1">🧩</div>
+    <div class="floating-emoji emoji-2">🎯</div>
+    <div class="floating-emoji emoji-3">💡</div>
+    <div class="floating-emoji emoji-4">⭐</div>
   </div>
 
-  <!-- Progress (silent) -->
+  <!-- Progress -->
   <div class="progress-container" *ngIf="totalQuestions > 0">
     <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
       <div class="progress-fill" [style.width.%]="progressPct"></div>
     </div>
   </div>
 
-  <!-- Empty -->
+  <!-- Empty State -->
   <div *ngIf="gameCards.length === 0" class="empty-state-wrapper">
     <div class="empty-state">
-      <div class="empty-icon">🧠</div>
+      <div class="empty-icon">🧩</div>
       <h2>No Cards Yet</h2>
       <p class="empty-message">Add People, Places, or Objects to start.</p>
       <ion-button color="primary" routerLink="/home" expand="block" class="glow-button">
@@ -51,21 +48,15 @@
 
   <!-- Game -->
   <div *ngIf="gameCards.length > 0" class="game-container">
-
-    <!-- Gentle instruction -->
     <div class="focus-banner" aria-hidden="true">
       Choose the correct category
     </div>
 
-    <!-- Current Card -->
     <div class="question-card-wrapper" *ngIf="currentCard">
       <div class="question-card">
-        <div class="image-container">
-          <div class="image-frame">
-            <img [src]="imgSrc(currentCard)" [alt]="currentCard.label || 'Flashcard image'" />
-          </div>
+        <div class="image-frame">
+          <img [src]="imgSrc(currentCard)" [alt]="currentCard.label || 'Memory'" class="question-image" />
         </div>
-        
         <div class="question-text">
           <h2 class="prompt-text">Which category is this?</h2>
         </div>
@@ -95,54 +86,53 @@
             <span class="skip-text">Skip Card</span>
           </div>
         </button>
-
-        <button
-          type="button"
-          class="option-button end-card"
-          (click)="endGame()"
-          aria-label="End game and record score">
-          <div class="end-content">
-            <ion-icon name="stop-outline" class="end-icon" aria-hidden="true"></ion-icon>
-            <span class="end-text">END</span>
-          </div>
-        </button>
       </div>
     </div>
   </div>
+
+  <!-- Result per-question (white, fixed size, purple border) -->
+  <div *ngIf="showResult" class="result-overlay" role="dialog" aria-modal="true">
+    <div class="result-modal result-modal--light">
+      <div class="result-icon">
+        <span *ngIf="isCorrect">✅</span>
+        <span *ngIf="!isCorrect">❌</span>
+      </div>
+      <h2 class="result-title">
+        <span *ngIf="isCorrect">Correct!</span>
+        <span *ngIf="!isCorrect">Not quite</span>
+      </h2>
+      <p class="result-subtitle">
+        <span *ngIf="isCorrect">Great job!</span>
+        <span *ngIf="!isCorrect">The correct answer was:</span>
+      </p>
+      
+      <div class="result-answer" *ngIf="!isCorrect">
+        <div class="answer-label">Correct Answer</div>
+        <div class="answer-value">{{ currentCard?.category }}</div>
+      </div>
+      
+      <ion-button class="btn-grad-purple" (click)="continueGame()" expand="block">
+        Continue
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Game Complete Modal -->
+  <div *ngIf="showGameComplete" class="result-overlay" role="dialog" aria-modal="true">
+    <div class="result-modal result-modal--light">
+      <div class="result-icon">🎉</div>
+      <h2 class="result-title">Game Complete!</h2>
+      <p class="result-subtitle">Great job playing!</p>
+      
+      <div class="result-answer">
+        <div class="answer-label">Final Score</div>
+        <div class="answer-value">{{ correctAnswers }} / {{ totalQuestions }}</div>
+      </div>
+      
+      <ion-button class="btn-grad-purple" (click)="playAgain()" expand="block">
+        Play Again
+      </ion-button>
+    </div>
+  </div>
+
 </ion-content>
-
-<!-- Result per-question (white, fixed size, purple border) -->
-<div *ngIf="showResult" class="result-overlay" role="dialog" aria-modal="true">
-  <div class="result-modal result-modal--light">
-    <div class="result-icon" [class.correct]="isCorrect">
-      <span *ngIf="isCorrect">✅</span>
-      <span *ngIf="!isCorrect">💙</span>
-    </div>
-
-    <h2 *ngIf="isCorrect" class="result-title">Nice!</h2>
-    <h2 *ngIf="!isCorrect" class="result-title">Good try!</h2>
-
-    <p *ngIf="!isCorrect" class="correct-answer">
-      Category: <strong>{{ currentCard ? (currentCard.category | titlecase) : '' }}</strong>
-    </p>
-
-    <ion-button expand="block" class="btn-grad-purple" (click)="continueGame()">
-      Continue
-    </ion-button>
-  </div>
-</div>
-
-<!-- Game Complete (white, fixed size, gradient buttons) -->
-<div *ngIf="showGameComplete" class="result-overlay" role="dialog" aria-modal="true">
-  <div class="result-modal result-modal--light">
-    <div class="result-medallion result-medallion--light">
-      <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
-    </div>
-    <h2 class="result-title">Great work!</h2>
-    <p class="encouragement">Would you like to try another round?</p>
-    <div class="game-actions">
-      <ion-button expand="block" class="btn-grad-purple" (click)="playAgain()">Play again</ion-button>
-      <ion-button expand="block" class="btn-grad-pink" (click)="finishGame()">Exit</ion-button>
-    </div>
-  </div>
-</div>

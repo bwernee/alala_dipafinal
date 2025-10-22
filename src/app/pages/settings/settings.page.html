@@ -315,7 +315,7 @@
       <div class="nav-icon">
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
-      <span class="nav-label">Caregiver</span>
+      <span class="nav-label">{{ isPatientMode ? 'Patient' : 'Caregiver' }}</span>
     </div>
     
     <div class="nav-item" routerLink="/progress">

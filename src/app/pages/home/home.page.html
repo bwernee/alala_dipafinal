@@ -160,25 +160,25 @@
 <div class="caregiver-bottom-nav" *ngIf="!isPatientMode">
   <div class="nav-container">
     
-    <div class="nav-item active" routerLink="/home">
+    <div class="nav-item" routerLink="/home">
       <div class="nav-icon home-icon">
         <ion-icon name="home"></ion-icon>
       </div>
       <span class="nav-label">Home</span>
     </div>
     
-           <div class="nav-item" routerLink="/video-memories">
-             <div class="nav-icon">
-               <ion-icon name="videocam-outline"></ion-icon>
-             </div>
-             <span class="nav-label">Videos</span>
-           </div>
+    <div class="nav-item" routerLink="/brain-games">
+      <div class="nav-icon">
+        <ion-icon name="game-controller-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Games</span>
+    </div>
     
     <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
       <div class="nav-icon caregiver-icon">
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
-      <span class="nav-label">Caregiver</span>
+      <span class="nav-label">{{ isPatientMode ? 'Patient' : 'Caregiver' }}</span>
     </div>
     
     <div class="nav-item" routerLink="/progress">
@@ -205,7 +205,7 @@
       <div class="nav-icon caregiver-icon">
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
-      <span class="nav-label">Caregiver</span>
+      <span class="nav-label">{{ isPatientMode ? 'Patient' : 'Caregiver' }}</span>
     </div>
   </div>
 </div>

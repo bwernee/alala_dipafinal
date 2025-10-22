@@ -359,13 +359,13 @@
           <div class="category-performance-card" routerLink="/category-performance">
             <div class="card-glow"></div>
             <div class="card-content">
-              <div class="category-performance-icon">
-                <ion-icon name="analytics-outline"></ion-icon>
-              </div>
+            <div class="category-performance-icon">
+              <ion-icon name="analytics-outline"></ion-icon>
+            </div>
               <h3>Performance by Category</h3>
               <p>View detailed analytics and insights</p>
-              <div class="play-button">
-                <ion-icon name="analytics"></ion-icon>
+            <div class="play-button">
+              <ion-icon name="analytics"></ion-icon>
                 View Details
               </div>
             </div>
@@ -386,13 +386,13 @@
           <div class="recent-sessions-card" routerLink="/recent-sessions">
             <div class="card-glow"></div>
             <div class="card-content">
-              <div class="recent-sessions-icon">
-                <ion-icon name="calendar-outline"></ion-icon>
-              </div>
+            <div class="recent-sessions-icon">
+              <ion-icon name="calendar-outline"></ion-icon>
+            </div>
               <h3>Session History</h3>
               <p>Review your recent activity</p>
-              <div class="play-button">
-                <ion-icon name="time"></ion-icon>
+            <div class="play-button">
+              <ion-icon name="time"></ion-icon>
                 View History
               </div>
             </div>
@@ -414,18 +414,18 @@
       <span class="nav-label">Home</span>
     </div>
     
-    <div class="nav-item" routerLink="/video-memories">
+    <div class="nav-item" routerLink="/brain-games">
       <div class="nav-icon">
-        <ion-icon name="videocam-outline"></ion-icon>
+        <ion-icon name="game-controller-outline"></ion-icon>
       </div>
-      <span class="nav-label">Videos</span>
+      <span class="nav-label">Games</span>
     </div>
     
     <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
       <div class="nav-icon caregiver-icon">
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
-      <span class="nav-label">Caregiver</span>
+      <span class="nav-label">{{ isPatientMode ? 'Patient' : 'Caregiver' }}</span>
     </div>
     
     <div class="nav-item active" routerLink="/progress">
@@ -452,7 +452,7 @@
       <div class="nav-icon caregiver-icon">
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
-      <span class="nav-label">Caregiver</span>
+      <span class="nav-label">{{ isPatientMode ? 'Patient' : 'Caregiver' }}</span>
     </div>
   </div>
 </div>

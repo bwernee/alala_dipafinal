@@ -267,10 +267,13 @@ export class HomePage implements OnInit, OnDestroy {
   /* ---------------- Patient Mode ---------------- */
   // Enable via card button
   async enablePatientMode() {
+    console.log('Home page enablePatientMode called');
     const savedPin = localStorage.getItem('caregiverPin');
+    console.log('Saved pin exists:', !!savedPin);
 
     // If no password exists yet, require setting it first in Settings
     if (!savedPin) {
+      console.log('No password found, showing alert');
       const alert = await this.alertCtrl.create({
         header: 'Set Caregiver Password',
         message:
@@ -289,11 +292,16 @@ export class HomePage implements OnInit, OnDestroy {
     }
 
     // Password exists → allow entering Patient Mode
+    console.log('Password exists, enabling patient mode');
     this.isPatientMode = true;
     localStorage.setItem('patientMode', 'true');
     this.presentToast('Patient Mode enabled');
-    // notify others (e.g., pages listening)
-    window.dispatchEvent(new CustomEvent('patientMode-changed', { detail: true }));
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientModeChanged', { 
+      detail: { isPatientMode: this.isPatientMode } 
+    }));
+    console.log('Patient mode enabled, event dispatched');
   }
 
   // Header chip toggle behavior

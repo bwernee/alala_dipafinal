@@ -96,6 +96,10 @@ export class CategoryMatchPage implements OnInit, OnDestroy {
     this.isPatientMode = !this.isPatientMode;
     try { localStorage.setItem('patientMode', JSON.stringify(this.isPatientMode)); } catch {}
   }
+  
+  onPatientModeToggle() {
+    this.togglePatientMode();
+  }
   private loadPatientModeFromStorage() {
     try {
       const raw = localStorage.getItem('patientMode');

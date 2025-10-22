@@ -759,7 +759,7 @@ export class AddFlashcardPage implements OnInit {
       };
 
       // Only add categoryId if it exists and is not null
-      if (this.activeTarget === 'custom' && this.selectedCustomCategoryId) {
+        if (this.activeTarget === 'custom' && this.selectedCustomCategoryId) {
         flashcardData.categoryId = this.selectedCustomCategoryId;
       }
 
@@ -790,7 +790,7 @@ export class AddFlashcardPage implements OnInit {
       // Dispatch event to notify other pages
       if (this.isEditMode) {
         this.dispatchFlashcardUpdateEvent(cardId, imageSrc, audioSrc);
-      } else {
+        } else {
         this.dispatchFlashcardEvent(cardId, imageSrc, audioSrc);
       }
 
@@ -807,18 +807,18 @@ export class AddFlashcardPage implements OnInit {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       await this.showAlert('Save Failed', `Failed to save flashcard: ${errorMessage}. Please check your internet connection and try again.`);
     } finally {
-      this.isSaving = false;
+            this.isSaving = false;
     }
   }
 
   private async showAlert(header: string, message: string): Promise<void> {
-    const alert = await this.alertCtrl.create({
+          const alert = await this.alertCtrl.create({
       header,
       message,
-      buttons: ['OK']
-    });
-    await alert.present();
-  }
+            buttons: ['OK']
+          });
+          await alert.present();
+        }
 
   private async saveToLocalStorage(imageSrc: string | null, audioSrc: string | null, cardId: string): Promise<void> {
     try {
@@ -836,22 +836,22 @@ export class AddFlashcardPage implements OnInit {
           audio: audioSrc || null,
           duration: this.audio ? this.audioDuration : 0
         };
-        
+
         existing.unshift(newCard);
         this.trySaveWithTrim(storageKey, existing, 1);
         console.log('💾 Saved to local storage:', storageKey);
       } else if (this.selectedCustomCategoryId) {
         const key = this.cardsKeyFor(this.selectedCustomCategoryId);
         const existing = this.safeGetArray<any>(key);
-        
-        const customCard = {
+
+          const customCard = {
           id: cardId,
           categoryId: this.selectedCustomCategoryId,
-          type: 'photo' as const,
-          src: imageSrc,
-          label: this.name,
-          audio: audioSrc || null,
-          duration: this.audio ? this.audioDuration : 0,
+            type: 'photo' as const,
+            src: imageSrc,
+            label: this.name,
+            audio: audioSrc || null,
+            duration: this.audio ? this.audioDuration : 0,
           createdAt: Date.now()
         };
         
@@ -865,22 +865,22 @@ export class AddFlashcardPage implements OnInit {
   }
 
   private async navigateBack(): Promise<void> {
-    try {
-      if (this.activeTarget === 'builtin') {
+      try {
+        if (this.activeTarget === 'builtin') {
         const dest = this.category === 'people' ? '/people' : 
                     this.category === 'objects' ? '/objects' : '/places';
-        await this.safeDismiss();
-        this.router.navigate([dest]);
-      } else if (this.selectedCustomCategoryId) {
-        await this.safeDismiss();
-        this.router.navigate(['/category', this.selectedCustomCategoryId]);
-      } else {
-        await this.closeModal();
-      }
+          await this.safeDismiss();
+          this.router.navigate([dest]);
+        } else if (this.selectedCustomCategoryId) {
+          await this.safeDismiss();
+          this.router.navigate(['/category', this.selectedCustomCategoryId]);
+        } else {
+          await this.closeModal();
+        }
     } catch (error) {
       console.warn('Navigation error:', error);
-      await this.closeModal();
-    }
+        await this.closeModal();
+      }
   }
 
   private dispatchFlashcardUpdateEvent(cardId: string, imageSrc: string | null, audioSrc: string | null): void {

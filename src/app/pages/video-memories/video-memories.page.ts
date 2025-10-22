@@ -15,6 +15,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseService } from '../../services/firebase.service';
 import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 
 interface VideoMeta {
   id: string;
@@ -81,6 +82,7 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
     private alertCtrl: AlertController,
     private firebaseService: FirebaseService,
     private location: Location,
+    private router: Router,
     private toastCtrl: ToastController,
   ) {}
 
@@ -885,6 +887,15 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
   onPatientModeToggle() {
     this.isPatientMode = !this.isPatientMode;
     localStorage.setItem('patientMode', this.isPatientMode.toString());
-    console.log('Patient mode toggled:', this.isPatientMode);
+    
+    // Navigate to home page when switching to patient mode
+    if (this.isPatientMode) {
+      this.router.navigate(['/home']);
+    }
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientModeChanged', { 
+      detail: { isPatientMode: this.isPatientMode } 
+    }));
   }
 }

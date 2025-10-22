@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 import { FirebaseService } from '../../services/firebase.service';
 import { ToastController } from '@ionic/angular';
 
@@ -57,6 +58,7 @@ export class ProgressPage implements OnInit {
   dateRangeText: string = 'Select date range';
 
   constructor(
+    private router: Router,
     private firebaseService: FirebaseService,
     private toastController: ToastController,
     private cdr: ChangeDetectorRef
@@ -97,7 +99,16 @@ export class ProgressPage implements OnInit {
   onPatientModeToggle() {
     this.isPatientMode = !this.isPatientMode;
     localStorage.setItem('patientMode', this.isPatientMode.toString());
-    console.log('Patient mode toggled:', this.isPatientMode);
+    
+    // Navigate to home page when switching to patient mode
+    if (this.isPatientMode) {
+      this.router.navigate(['/home']);
+    }
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientModeChanged', { 
+      detail: { isPatientMode: this.isPatientMode } 
+    }));
   }
 
   async loadChartJS() {

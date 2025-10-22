@@ -135,24 +135,24 @@
   gap: 12px;
   
   .selection-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
     gap: 8px;
     
     .cancel-btn {
       --color: #6b7280;
       --background: rgba(107, 114, 128, 0.1);
       --border-radius: 12px;
-      font-weight: 600;
-      flex: 1;
+  font-weight: 600;
+  flex: 1;
       
       &:hover {
         --background: rgba(107, 114, 128, 0.2);
       }
-    }
-    
-    .select-all-btn {
+}
+
+.select-all-btn {
       --color: #8b5cf6;
       --background: rgba(139, 92, 246, 0.1);
       --border-radius: 12px;
@@ -162,9 +162,9 @@
       &:hover {
         --background: rgba(139, 92, 246, 0.2);
       }
-    }
-    
-    .delete-btn {
+}
+
+.delete-btn {
       --color: #ef4444;
       --background: rgba(239, 68, 68, 0.1);
       --border-radius: 12px;
@@ -390,17 +390,17 @@
   }
   
   .image-container {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
     padding: 20px;
     background: rgba(255, 255, 255, 0.5);
     
     .modal-image {
       max-width: 100%;
       max-height: 100%;
-      object-fit: contain;
+  object-fit: contain;
       border-radius: 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
     }
@@ -423,13 +423,13 @@
     .info-value {
       font-size: 16px;
       color: #8b5cf6;
-      font-weight: 700;
+  font-weight: 700;
       margin-bottom: 0;
     }
   }
   
   .modal-actions {
-    padding: 20px;
+  padding: 20px;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     
@@ -442,10 +442,10 @@
         --background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
         --color: white;
         --box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
-        
-        &:hover {
+  
+  &:hover {
           --background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-          transform: translateY(-2px);
+    transform: translateY(-2px);
         }
       }
     }
