@@ -1,161 +1,561 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-.settings-screen {
-  --ion-background-color: transparent;
-  background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
-  font-family: 'Nunito', sans-serif;
-  position: relative;
-  min-height: 100%;
+/* ===== Lavender Theme Settings Page ===== */
+.lavender-content {
+  --background: linear-gradient(135deg, #faf8ff 0%, #f3f0ff 50%, #ede8ff 100%);
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #faf8ff 0%, #f3f0ff 50%, #ede8ff 100%);
 }
 
-.app-header ion-toolbar {
-  --background: linear-gradient(135deg, #c9a8f6 0%, #e8c9ff 100%);
-  --color: #1e293b;
-  --min-height: 64px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.15);
-  padding: 0 8px;
-}
-.app-title { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
-
-.settings-container {
-  padding: 20px;
-  padding-bottom: 40px;
-  position: relative;
-  z-index: 2;
+.lavender-container {
+  padding: 16px;
+  background: transparent;
+  min-height: calc(100vh - 56px - 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.glass-card {
-  background: rgba(255,255,255,.95);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: 0 10px 28px rgba(0,0,0,.18);
-  border: 1px solid rgba(255,255,255,.35);
+/* ===== Lavender Header ===== */
+.lavender-toolbar {
+  --background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #c4b5fd 100%);
+  --color: white;
+  --border-width: 0;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+}
+
+.lavender-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: white;
+  letter-spacing: 0.5px;
+}
+
+.back-btn {
+  --color: white;
+  --background: rgba(255,255,255,0.15);
+  --ripple-color: rgba(255,255,255,0.1);
+  --border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  margin: 0 4px;
   backdrop-filter: blur(10px);
+  
+  ion-icon {
+    font-size: 1.2rem;
+  }
 }
 
-.profile-card .profile-header { display: flex; align-items: center; gap: 12px; }
-.profile-card .profile-icon { font-size: 64px; color: #667eea; }
-.profile-card .profile-info h2 { margin: 0; color: #1f2937; font-weight: 800; }
-.profile-card .profile-info p { margin: 2px 0 0; color: #6b7280; }
-
-/* Profile info text colors */
-.profile-card .profile-name {
-  color: #1f2937 !important;
-  font-weight: 800;
+/* ===== Cute Cards ===== */
+.cute-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
+  overflow: hidden;
+  border: 2px solid rgba(139, 92, 246, 0.1);
+  position: relative;
 }
 
-.profile-card .profile-email {
-  color: #6b7280 !important;
+.card-header {
+  padding: 20px 20px 16px 20px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+  
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+    .header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      ion-icon {
+        color: white;
+        font-size: 18px;
+      }
+    }
+    
+    .header-text {
+      flex: 1;
+      
+      h2 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d1b69;
+        margin: 0 0 4px 0;
+        letter-spacing: 0.3px;
+      }
+      
+      p {
+        font-size: 0.85rem;
+        color: #8b5cf6;
+        margin: 0;
   font-weight: 500;
 }
-
-.profile-card .profile-placeholder {
-  color: #9ca3af !important;
+    }
+  }
+  
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
   font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #f3f4f6;
+    color: #6b7280;
+    
+    &.active {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      color: #166534;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+  }
 }
 
-/* Input field styling */
-ion-input {
-  --color: #1f2937 !important;
-  --placeholder-color: #6b7280 !important;
-  --placeholder-opacity: 1 !important;
-}
-
-/* Password input fields */
-.pin-card ion-input {
-  --color: #1f2937 !important;
-  --placeholder-color: #6b7280 !important;
-  --placeholder-opacity: 1 !important;
-  --border-color: #d1d5db !important;
-}
-
-/* Button styling improvements */
+/* ===== Profile Section ===== */
+.profile-section {
+  padding: 20px;
+  
+  .profile-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(139, 92, 246, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+      }
+      
+      img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      
+      ion-icon {
+        font-size: 40px;
+        color: white;
+      }
+    }
+    
+    .avatar-actions {
 ion-button {
-  --color: #ffffff !important;
+        --color: #8b5cf6;
+        --background: rgba(139, 92, 246, 0.1);
+        --border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        
+        ion-icon {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+  
+  .profile-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    
+    .field-item {
+      .field-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      
+      .field-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        
+        .field-value {
+          flex: 1;
+          padding: 12px 16px;
+          background: #f9f5ff;
+          border-radius: 12px;
+          color: #2d1b69;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          border: 1px solid rgba(139, 92, 246, 0.1);
+          
+          &:hover {
+            background: #f3e8ff;
+            border-color: rgba(139, 92, 246, 0.2);
+          }
+        }
+        
+        .field-actions {
+          display: flex;
+          gap: 4px;
+        }
+        
+        ion-button {
+          --color: #8b5cf6;
+          --background: rgba(139, 92, 246, 0.1);
+          --border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          
+          ion-icon {
+            font-size: 16px;
+          }
+        }
+        
+        ion-input {
+          flex: 1;
+          --background: #f9f5ff;
+          --border-radius: 12px;
+          --padding-start: 16px;
+          --padding-end: 16px;
+          --color: #2d1b69;
+          border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+      }
+    }
+  }
 }
 
-/* Icon button colors */
-ion-button[fill="clear"] ion-icon {
-  color: #667eea !important;
-}
-
-/* General text visibility improvements */
-.glass-card {
-  color: #1f2937 !important;
-}
-
-.glass-card * {
-  color: inherit;
-}
-
-/* Ensure all text in cards is dark */
-.glass-card h1,
-.glass-card h2,
-.glass-card h3,
-.glass-card h4,
-.glass-card h5,
-.glass-card h6,
-.glass-card p,
-.glass-card span,
-.glass-card div {
-  color: #1f2937 !important;
-}
-
-/* Specific overrides for better contrast */
-.glass-card .field-row {
-  color: #1f2937 !important;
-}
-
-.glass-card .card-head h3 {
-  color: #1f2937 !important;
-}
-
-.glass-card .card-description {
-  color: #6b7280 !important;
-}
-
-.card-head {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-}
-.card-head .title-wrap { display: flex; align-items: center; gap: 8px; }
-.card-head .title-wrap ion-icon { font-size: 22px; color: #667eea; }
-.card-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #1f2937; }
-
-.pin-card .pin-status {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-  .label { color: #6b7280; font-weight: 700; }
-  .dots { font-weight: 800; letter-spacing: 3px; color: #111827; }
-}
-
-.pin-card ion-item {
+/* ===== Password Section ===== */
+.password-section {
+  padding: 0;
+  
+  .current-password-display {
+    background: #f8fafc;
+    border: 1px solid rgba(139, 92, 246, 0.1);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    
+    .password-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      
+      .password-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        font-weight: 500;
+        min-width: 120px;
+      }
+      
+      .password-value {
+        flex: 1;
+        font-family: monospace;
+        font-size: 1.1rem;
+        color: #2d1b69;
+        font-weight: 600;
+        letter-spacing: 2px;
+      }
+      
+      .toggle-btn {
+        --color: #8b5cf6;
+        --background: rgba(139, 92, 246, 0.1);
+        --border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+  
+  .password-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+    
+    .primary-btn {
+      --background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      --color: white;
+      --border-radius: 12px;
+      height: 48px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      }
+    }
+    
+    .danger-btn {
+      --color: #dc2626;
+      --border-color: #dc2626;
+      --border-radius: 12px;
+      height: 48px;
+      font-weight: 600;
+      
+      &:hover {
+        --background: rgba(220, 38, 38, 0.1);
+      }
+    }
+  }
+  
+  .password-form {
+    .form-field {
+      margin-bottom: 16px;
+      
+      ion-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+      }
+      
+      .input-group {
+        display: flex;
+        align-items: center;
+        background: #f9f5ff;
+        border: 1px solid rgba(139, 92, 246, 0.1);
+        border-radius: 12px;
+        padding: 4px;
+        transition: all 0.2s ease;
+        
+        &:focus-within {
+          border-color: rgba(139, 92, 246, 0.3);
+          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        
+        ion-input {
   --background: transparent;
+          --padding-start: 12px;
+          --padding-end: 12px;
+          --color: #2d1b69;
+          flex: 1;
+          height: 44px;
+        }
+        
+        .eye-btn {
+          --color: #8b5cf6;
+          --background: rgba(139, 92, 246, 0.1);
+          --border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          margin-right: 4px;
+          
+          ion-icon {
+            font-size: 18px;
+          }
+        }
+      }
+    }
+    
+    .form-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+      
+      .primary-btn {
+        --background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        --color: white;
   --border-radius: 12px;
-  margin-bottom: 6px;
+        height: 48px;
+        font-weight: 600;
+        box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+      }
+      
+      .cancel-btn {
+        --color: #6b7280;
+        --border-color: #6b7280;
+  --border-radius: 12px;
+        height: 48px;
+        font-weight: 600;
+        
+        &:hover {
+          --background: rgba(107, 114, 128, 0.1);
+        }
+      }
+    }
+  }
+  
+  .password-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(139, 92, 246, 0.05);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #6b7280;
+    line-height: 1.4;
+    
+    ion-icon {
+      color: #8b5cf6;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    
+    span {
+      flex: 1;
+    }
+  }
 }
 
-.pin-card .actions {
-  display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px;
+/* ===== QR Section ===== */
+.qr-section {
+  padding: 20px;
+  
+  .cute-button {
+    --background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    --color: white;
+    --border-radius: 12px;
+    height: 48px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+    margin-bottom: 20px;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
 }
 
 .qr-display {
-  margin-top: 14px; text-align: center;
   .qr-container {
-    padding: 16px; border: 2px solid rgba(102,126,234,.25);
-    border-radius: 12px; background: white;
-  }
-  .qr-image { width: 100%; max-width: 260px; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-  .qr-description { color: #111827; margin: 10px 0 6px; font-weight: 700; }
-  .qr-data { color: #6b7280; font-size: 12px; word-break: break-all; display: block; margin-top: 6px; padding: 8px; background: #f3f4f6; border-radius: 6px; }
+      text-align: center;
+      
+      .qr-image {
+        width: 200px;
+        height: 200px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        margin-bottom: 16px;
+      }
+      
+      .qr-description {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin-bottom: 20px;
+      }
+      
+      .security-code-section {
+        background: #f9f5ff;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        
+        .security-label {
+          font-size: 0.9rem;
+          color: #6b7280;
+          font-weight: 500;
+          margin-bottom: 8px;
+        }
+        
+        .security-code {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          
+          code {
+            flex: 1;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #2d1b69;
+            font-weight: 600;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(139, 92, 246, 0.1);
+          }
+          
+          ion-button {
+            --color: #8b5cf6;
+            --background: rgba(139, 92, 246, 0.1);
+            --border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            
+            ion-icon {
+              font-size: 16px;
+            }
+          }
+        }
+      }
+      
+      .qr-data {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        word-break: break-all;
+      }
+    }
+    
   .qr-placeholder {
-    padding: 30px; border: 2px dashed #9ca3af; border-radius: 12px; background: #f3f4f6;
-    ion-icon { font-size: 64px; color: #9ca3af; margin-bottom: 8px; }
-    p { color: #6b7280; margin: 8px 0; }
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b7280;
+      
+      ion-icon {
+        font-size: 48px;
+        color: #8b5cf6;
+        margin-bottom: 16px;
+      }
+      
+      p {
+        font-size: 0.9rem;
+        margin: 0;
+      }
+    }
   }
 }
 
-/* Trusted Contacts Styles */
-.trusted-contact-options {
+/* ===== Contacts Section ===== */
+.contacts-section {
+  padding: 20px;
+  
+  .contact-options {
+    margin-bottom: 24px;
+    
+    .cute-button {
+      --background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      --color: white;
+      --border-radius: 12px;
+      height: 48px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+      margin-bottom: 16px;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      }
+    }
+    
   .divider-text {
     text-align: center;
     margin: 16px 0;
@@ -168,161 +568,899 @@ ion-button[fill="clear"] ion-icon {
       left: 0;
       right: 0;
       height: 1px;
-      background: rgba(0,0,0,0.1);
+        background: rgba(139, 92, 246, 0.2);
     }
 
     span {
-      background: rgba(255,255,255,0.95);
+        background: white;
       padding: 0 16px;
+        color: #8b5cf6;
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+    }
+    
+    .form-field {
+      margin-bottom: 16px;
+      
+      ion-label {
+        font-size: 0.9rem;
       color: #6b7280;
-      font-size: 14px;
-      font-weight: 600;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+      }
+      
+      ion-input {
+        --background: #f9f5ff;
+        --border-radius: 12px;
+        --padding-start: 16px;
+        --padding-end: 16px;
+        --color: #2d1b69;
+        border: 1px solid rgba(139, 92, 246, 0.1);
+        height: 48px;
+        
+        &:focus-within {
+          border-color: rgba(139, 92, 246, 0.3);
+          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+      }
     }
   }
-}
-
-.trusted-contacts-list {
-  margin-top: 20px;
-
-  h4 {
-    margin: 0 0 12px 0;
-    font-size: 16px;
-    font-weight: 800;
-    color: #1f2937;
-  }
-
-  ion-list {
-    background: transparent;
-
-    ion-item {
-      --background: rgba(255,255,255,0.6);
-      --border-radius: 12px;
-      margin-bottom: 8px;
+  
+  .contacts-list {
+    h4 {
+      font-size: 1rem;
+      color: #2d1b69;
+      font-weight: 600;
+      margin: 0 0 16px 0;
+    }
+    
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: #f9f5ff;
       border-radius: 12px;
-
-      ion-label {
-        h3 {
-          font-weight: 700;
-          color: #1f2937;
-          margin: 0;
+      margin-bottom: 12px;
+      border: 1px solid rgba(139, 92, 246, 0.1);
+      
+      .contact-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        ion-icon {
+          color: white;
+          font-size: 18px;
         }
-
-        p {
+      }
+      
+      .contact-info {
+        flex: 1;
+        
+        .contact-name {
+          font-size: 1rem;
+          color: #2d1b69;
+          font-weight: 600;
+          margin-bottom: 4px;
+        }
+        
+        .contact-code {
+          font-size: 0.85rem;
           color: #6b7280;
-          margin: 2px 0 0 0;
-          font-size: 14px;
+          margin-bottom: 2px;
         }
 
-        .contact-added {
-          font-size: 12px;
+        .contact-date {
+          font-size: 0.8rem;
           color: #9ca3af;
         }
       }
 
-      ion-avatar {
-        width: 40px;
-        height: 40px;
-
-        img {
-          border-radius: 50%;
+      ion-button {
+        --color: #dc2626;
+        --background: rgba(220, 38, 38, 0.1);
+        --border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        
+        ion-icon {
+    font-size: 16px;
         }
-
-        .family-avatar {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-
-          ion-icon {
-            font-size: 20px;
-          }
-        }
-      }
-
-      .family-name {
-        font-weight: 800 !important;
-        color: #1f2937 !important;
-        font-size: 16px !important;
-        letter-spacing: 0.5px;
-      }
-
-      .family-code {
-        color: #667eea !important;
-        font-weight: 600 !important;
-        font-size: 13px !important;
-        margin: 4px 0 2px 0 !important;
       }
     }
   }
 }
 
-/* Floating decor to match Home */
-.floating-elements,
-.floating-circles { opacity: .15; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-
-.floating-emoji { position: absolute; font-size: 24px; animation: floatAround 8s ease-in-out infinite; opacity: .7; }
-.emoji-1 { top: 10%; left: 10%; animation-delay: 0s; }
-.emoji-2 { top: 20%; right: 15%; animation-delay: 2s; }
-.emoji-3 { top: 60%; left: 5%;  animation-delay: 4s; }
-.emoji-4 { top: 70%; right: 10%; animation-delay: 6s; }
-
-.floating-circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); animation: floatCircle 12s ease-in-out infinite; }
-.circle-1 { width: 120px; height: 120px; top: 15%; left: 8%;  animation-delay: 0s; }
-.circle-2 { width: 80px;  height: 80px;  top: 25%; right: 12%; animation-delay: 3s; }
-.circle-3 { width: 150px; height: 150px; top: 55%; left: 15%; animation-delay: 6s; }
-
-/* Animations removed */
-
-@media (max-width: 480px) {
-  .settings-container { padding: 12px; }
-  .glass-card { padding: 14px; }
+/* ===== Options Section ===== */
+.options-section {
+  padding: 20px;
+  
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #f9f5ff;
+      border-radius: 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(139, 92, 246, 0.1);
+    
+    &:hover {
+      background: #f3e8ff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
+    }
+    
+    .option-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      
+      &.warning {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        
+        ion-icon {
+          color: white;
+          font-size: 18px;
+        }
+      }
+      
+      &.danger {
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        
+        ion-icon {
+          color: white;
+          font-size: 18px;
+        }
+      }
+    }
+    
+    .option-content {
+      flex: 1;
+      
+      .option-title {
+        font-size: 1rem;
+        color: #2d1b69;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      
+      .option-subtitle {
+        font-size: 0.85rem;
+          color: #6b7280;
+      }
+    }
+    
+    .option-arrow {
+      color: #8b5cf6;
+      font-size: 18px;
+    }
+  }
 }
 
-/* Match the home page avatar border style (gradient ring + white inner edge) */
-.settings-container .profile-card .profile-icon {
-  /* size & shape */
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex: 0 0 auto;
+/* ===== Lavender Bottom Navigation ===== */
+.caregiver-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 8px 0;
+  
+  .nav-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        color: white;
+        background: rgba(255,255,255,0.1);
+      }
+      
+      &.active {
+        color: white;
+        background: rgba(255,255,255,0.15);
+        
+        .nav-icon {
+          background: white;
+          box-shadow: 0 0 20px rgba(255,255,255,0.8);
+          animation: glow 2s ease-in-out infinite alternate;
+
+          ion-icon {
+            color: #8b5cf6;
+          }
+        }
+      }
+      
+      &.caregiver-mode {
+        &.active {
+          .nav-icon {
+            background: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+            
+            ion-icon {
+          color: white;
+            }
+          }
+        }
+      }
+      
+      .nav-icon {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        
+        ion-icon {
+          color: inherit;
+          font-size: 18px;
+          transition: all 0.3s ease;
+        }
+      }
+      
+      .nav-label {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+/* ===== Android Responsive Design ===== */
+@media (max-width: 768px) {
+  .lavender-container {
+    padding: 12px;
+    gap: 12px;
+    min-height: calc(100vh - 56px - 70px);
+  }
+  
+  .card-header {
+    padding: 16px 16px 12px 16px;
+    
+    .header-content {
+      gap: 10px;
+      
+      .header-icon {
+        width: 36px;
+        height: 36px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
+      
+      .header-text {
+        h2 {
+          font-size: 1rem;
+        }
+        
+        p {
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+  
+  .profile-section {
+    padding: 16px;
+    
+    .profile-avatar-section {
+      gap: 12px;
+      margin-bottom: 16px;
+      
+      .profile-avatar {
+        width: 70px;
+        height: 70px;
+        
+        ion-icon {
+          font-size: 35px;
+        }
+      }
+    }
+    
+    .profile-fields {
+      gap: 12px;
+      
+      .field-item {
+        .field-content {
+          .field-value {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+          }
+          
+          ion-button {
+            width: 32px;
+            height: 32px;
+            
+            ion-icon {
+              font-size: 14px;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  .password-section,
+  .qr-section,
+  .contacts-section,
+  .options-section {
+    padding: 16px;
+    
+    .password-form {
+      .form-field {
+        .input-group {
+          ion-input {
+            height: 40px;
+          }
+          
+          .eye-btn {
+            width: 32px;
+            height: 32px;
+            
+            ion-icon {
+              font-size: 16px;
+            }
+          }
+        }
+      }
+      
+      .form-actions {
+        .primary-btn,
+        .danger-btn {
+          height: 44px;
+        }
+      }
+    }
+    
+    .current-password-display {
+      padding: 12px;
+      
+      .password-info {
+        gap: 8px;
+        
+        .password-label {
+          font-size: 0.85rem;
+          min-width: 100px;
+        }
+        
+        .password-value {
+          font-size: 1rem;
+        }
+        
+        .toggle-btn {
+          width: 28px;
+          height: 28px;
+          
+          ion-icon {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+    
+    .password-hint {
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      
+      ion-icon {
+        font-size: 14px;
+      }
+    }
+  }
+  
+  .qr-section {
+    .qr-display {
+      .qr-container {
+        .qr-image {
+          width: 180px;
+          height: 180px;
+        }
+      }
+    }
+  }
+  
+  .contacts-section {
+    .contacts-list {
+      .contact-item {
+        padding: 12px;
+        gap: 10px;
+        
+        .contact-avatar {
+          width: 36px;
+          height: 36px;
+          
+          ion-icon {
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+  
+  .options-section {
+    .option-item {
+      padding: 12px;
+      gap: 12px;
+      
+      .option-icon {
+        width: 36px;
+        height: 36px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-height: 600px) {
+  .lavender-container {
+    gap: 10px;
+    padding: 10px;
+    min-height: calc(100vh - 56px - 60px);
+  }
+  
+  .card-header {
+    padding: 12px 12px 8px 12px;
+    
+    .header-content {
+      gap: 8px;
+      
+      .header-icon {
+        width: 32px;
+        height: 32px;
+        
+        ion-icon {
+          font-size: 14px;
+        }
+      }
+      
+      .header-text {
+        h2 {
+          font-size: 0.95rem;
+        }
+        
+        p {
+          font-size: 0.75rem;
+        }
+      }
+    }
+  }
+  
+  .profile-section {
+    padding: 12px;
+    
+    .profile-avatar-section {
+      gap: 10px;
+      margin-bottom: 12px;
+      
+      .profile-avatar {
+        width: 60px;
+        height: 60px;
+        
+        ion-icon {
+          font-size: 30px;
+        }
+      }
+    }
+  }
+  
+  .password-section,
+  .qr-section,
+  .contacts-section,
+  .options-section {
+    padding: 12px;
+    
+    .password-form {
+      .form-field {
+        margin-bottom: 12px;
+        
+        .input-group {
+          ion-input {
+            height: 36px;
+          }
+          
+          .eye-btn {
+            width: 28px;
+            height: 28px;
+
+          ion-icon {
+              font-size: 14px;
+            }
+          }
+        }
+      }
+      
+      .form-actions {
+        .primary-btn,
+        .danger-btn {
+          height: 40px;
+        }
+      }
+    }
+    
+    .current-password-display {
+      padding: 10px;
+      
+      .password-info {
+        gap: 6px;
+        
+        .password-label {
+          font-size: 0.8rem;
+          min-width: 90px;
+        }
+        
+        .password-value {
+          font-size: 0.9rem;
+        }
+        
+        .toggle-btn {
+          width: 24px;
+          height: 24px;
+          
+          ion-icon {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+    
+    .password-hint {
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      
+      ion-icon {
+        font-size: 12px;
+      }
+    }
+  }
+  
+  .qr-section {
+    .qr-display {
+      .qr-container {
+        .qr-image {
+          width: 160px;
+          height: 160px;
+        }
+      }
+    }
+  }
+}
+
+/* ===== Glow Animation ===== */
+@keyframes glow {
+  0% {
+    box-shadow: 0 0 20px rgba(255,255,255,0.8);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(255,255,255,1);
+  }
+}
+
+/* ===== Dropdown Functionality ===== */
+.card-header {
   cursor: pointer;
-
-  /* gradient "outer ring" like home */
-  --ring: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-  background: var(--ring);
-  padding: 3px; /* ring thickness */
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); /* subtle depth */
+  transition: all 0.2s ease;
+  position: relative;
+  
+  &:hover {
+    background: rgba(139, 92, 246, 0.05);
+    border-radius: 20px 20px 0 0;
+  }
+  
+  .status-badge {
+    position: absolute;
+    top: 20px;
+    right: 60px;
+  }
+  
+  .expand-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(139, 92, 246, 0.1);
+          border-radius: 50%;
+    transition: all 0.2s ease;
+    
+    ion-icon {
+      color: #8b5cf6;
+      font-size: 18px;
+      transition: transform 0.2s ease;
+    }
+  }
 }
 
-/* white inner edge + perfect circle image */
-.settings-container .profile-card .profile-icon img {
-  width: 100%;
-  height: 100%;
-  display: block;
+.section-content {
+  padding: 0 20px 20px 20px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Security Options ===== */
+.security-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+  .security-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #f9f5ff;
+    border-radius: 12px;
+  cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: #f3e8ff;
+      transform: translateY(-1px);
+    }
+    
+    .security-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+      background: linear-gradient(45deg, #8b5cf6, #a78bfa);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      flex-shrink: 0;
+
+          ion-icon {
+        color: white;
+        font-size: 18px;
+      }
+    }
+    
+    .security-info {
+      flex-grow: 1;
+      
+      .security-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2d1b69;
+        margin-bottom: 2px;
+      }
+      
+      .security-subtitle {
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+    }
+    
+    .security-arrow {
+      color: #8b5cf6;
+      font-size: 16px;
+    }
+  }
+}
+
+/* ===== Options Section (No Card) ===== */
+.options-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin-top: 16px;
+  
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #f9f5ff;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: #f3e8ff;
+      transform: translateY(-1px);
+    }
+    
+    .option-icon {
+      width: 40px;
+      height: 40px;
   border-radius: 50%;
-  background: #fff;       /* white inner edge under the photo */
-  object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      
+      &.warning {
+        background: linear-gradient(45deg, #f59e0b, #fbbf24);
+      }
+      
+      &.danger {
+        background: linear-gradient(45deg, #dc2626, #ef4444);
+      }
+      
+      ion-icon {
+        color: white;
+        font-size: 18px;
+      }
+    }
+    
+    .option-content {
+      flex-grow: 1;
+      
+      .option-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2d1b69;
+        margin-bottom: 2px;
+      }
+      
+      .option-subtitle {
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+    }
+    
+    .option-arrow {
+      color: #8b5cf6;
+      font-size: 16px;
+    }
+  }
 }
 
-.avatar-ring {
-  box-sizing: border-box;
-  border: 3px solid transparent;    /* gradient ring thickness */
-  padding: 3px;                      /* white inner edge */
-  --ring: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-  background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
-    var(--ring) border-box;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-}
-.avatar-ring img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
+/* ===== Lavender Bottom Navigation ===== */
+.caregiver-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 8px 0;
+  
+  .nav-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 12px;
+  cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        color: white;
+        background: rgba(255,255,255,0.1);
+      }
+      
+      &.active {
+        color: white;
+        background: rgba(255,255,255,0.15);
+        
+        .nav-icon {
+          background: white;
+          box-shadow: 0 0 20px rgba(255,255,255,0.8);
+          animation: glow 2s ease-in-out infinite alternate;
+          
+          ion-icon {
+            color: #8b5cf6;
+          }
+        }
+      }
+      
+      &.caregiver-mode {
+        &.active {
+          .nav-icon {
+            background: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+            
+            ion-icon {
+              color: white;
+            }
+          }
+        }
+      }
+      
+      .nav-icon {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
   border-radius: 50%;
+        transition: all 0.3s ease;
+        
+        ion-icon {
+          color: inherit;
+          font-size: 18px;
+          transition: all 0.3s ease;
+        }
+      }
+      
+      .home-icon {
+        background: rgba(255,255,255,0.2);
+        width: 44px;
+        height: 44px;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        ion-icon {
+          color: white;
+          font-size: 20px;
+        }
+      }
+      
+      .nav-label {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        font-weight: 500;
+      }
+    }
+  }
 }

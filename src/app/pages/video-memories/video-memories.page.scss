@@ -545,3 +545,210 @@ ion-back-button:active,
   fill: #fff !important;
   stroke: #fff !important;
 }
+
+/* ===== Lavender Bottom Navigation ===== */
+.caregiver-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 8px 0;
+  
+  .nav-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        color: white;
+        background: rgba(255,255,255,0.1);
+      }
+      
+      &.active {
+        color: white;
+        background: rgba(255,255,255,0.15);
+        
+        .nav-icon {
+          background: white;
+          box-shadow: 0 0 20px rgba(255,255,255,0.8);
+          animation: glow 2s ease-in-out infinite alternate;
+          
+          ion-icon {
+            color: #8b5cf6;
+          }
+        }
+      }
+      
+      &.caregiver-mode {
+        &.active {
+          .nav-icon {
+            background: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+            
+            ion-icon {
+              color: white;
+            }
+          }
+        }
+      }
+      
+      .nav-icon {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        
+        ion-icon {
+          color: inherit;
+          font-size: 18px;
+          transition: all 0.3s ease;
+        }
+      }
+      
+      .home-icon {
+        background: rgba(255,255,255,0.2);
+        width: 44px;
+        height: 44px;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        ion-icon {
+          color: white;
+          font-size: 20px;
+        }
+      }
+      
+      .nav-label {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+/* ===== Glow Animation ===== */
+@keyframes glow {
+  0% {
+    box-shadow: 0 0 20px rgba(255,255,255,0.8);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(255,255,255,1);
+  }
+}
+
+/* Patient Mode Bottom Navigation */
+.patient-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 8px 0;
+  
+  .nav-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        color: white;
+        background: rgba(255,255,255,0.1);
+      }
+      
+      .nav-icon {
+        position: relative;
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.2);
+        border: 3px solid rgba(255,255,255,0.4);
+        border-radius: 50%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        
+        ion-icon {
+          color: white;
+          font-size: 26px;
+          font-weight: bold;
+          transition: all 0.3s ease;
+        }
+      }
+      
+      .nav-label {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.progress-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.1);
+  
+  ion-icon {
+    font-size: 18px;
+    color: white;
+  }
+}
+
+.caregiver-icon {
+  width: 55px !important;
+  height: 55px !important;
+  background: rgba(255,255,255,0.2) !important;
+  border: 3px solid rgba(255,255,255,0.4) !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+  
+  ion-icon {
+    font-size: 26px !important;
+    font-weight: bold !important;
+  }
+}

@@ -1,5 +1,6 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { FirebaseService } from '../../services/firebase.service';
+import { ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-progress',
@@ -44,7 +45,22 @@ export class ProgressPage implements OnInit {
   // Date range picker state
   isDateRangePickerOpen = false;
 
-  constructor(private firebaseService: FirebaseService) {}
+  // iOS wheel picker properties
+  startMonth: string = '';
+  startDay: string = '';
+  startYear: string = '';
+  endMonth: string = '';
+  endDay: string = '';
+  endYear: string = '';
+  availableYears: number[] = [];
+  monthOptions: {name: string, value: string}[] = [];
+  dateRangeText: string = 'Select date range';
+
+  constructor(
+    private firebaseService: FirebaseService,
+    private toastController: ToastController,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   async ngOnInit() {
     await this.loadChartJS();
@@ -53,6 +69,10 @@ export class ProgressPage implements OnInit {
     if (this.chartLoaded) {
       await this.createChart();
     }
+
+    // Initialize compact date picker
+    this.initializeDatePicker();
+    this.updateDateRangeText();
 
     // Subscribe to real-time game sessions for live updates
     this.subscribeToGameSessions();
@@ -67,6 +87,17 @@ export class ProgressPage implements OnInit {
       }
       this.subscribeToGameSessions();
     });
+  }
+
+  checkPatientMode() {
+    const savedMode = localStorage.getItem('patientMode');
+    this.isPatientMode = savedMode === 'true';
+  }
+
+  onPatientModeToggle() {
+    this.isPatientMode = !this.isPatientMode;
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    console.log('Patient mode toggled:', this.isPatientMode);
   }
 
   async loadChartJS() {
@@ -385,7 +416,29 @@ export class ProgressPage implements OnInit {
           plugins: {
             legend: {
               display: true,
-              position: 'bottom'
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'rect',
+                padding: 15,
+                font: {
+                  size: 12,
+                  family: 'Poppins'
+                },
+                generateLabels: function(chart: any) {
+                  const original = (window as any).Chart.defaults.plugins.legend.labels.generateLabels;
+                  const labels = original.call(this, chart);
+                  
+                  // Make legend boxes smaller
+                  labels.forEach((label: any) => {
+                    label.pointStyle = 'rect';
+                    label.pointStyleWidth = 8;  // Smaller width
+                    label.pointStyleHeight = 8; // Smaller height
+                  });
+                  
+                  return labels;
+                }
+              }
             },
             tooltip: {
               mode: 'index',
@@ -457,16 +510,57 @@ export class ProgressPage implements OnInit {
       if (!sessions || sessions.length === 0) {
         console.log('📈 No sessions available for chart');
         this.hasDataForPeriod = false;
-        // return default empty chart structure with 4 series and single "No Data" label
-        const labels = this.selectedPeriod === 'today' ? ['No Activity Today'] : ['No Data'];
+        
+        // Generate labels based on selected period/date range
+        let labels: string[] = [];
+        
+        if (this.selectedPeriod === 'custom' && this.customStartDate && this.customEndDate) {
+          // Show custom date range
+          const startDate = new Date(this.customStartDate);
+          const endDate = new Date(this.customEndDate);
+          const daysDiff = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+          
+          if (daysDiff <= 7) {
+            // Show individual days
+            labels = [];
+            for (let i = 0; i <= daysDiff; i++) {
+              const date = new Date(startDate);
+              date.setDate(startDate.getDate() + i);
+              labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            }
+          } else {
+            // Show month/year
+            labels = [startDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })];
+          }
+        } else {
+          // Show period-based labels
+          switch (this.selectedPeriod) {
+            case 'today':
+              labels = ['Today'];
+              break;
+            case 'week':
+              labels = ['This Week'];
+              break;
+            case 'month':
+              labels = [new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })];
+              break;
+            case 'all':
+              labels = ['All Time'];
+              break;
+            default:
+              labels = ['No Data'];
+          }
+        }
+        
         const emptyDataset = (label: string, color: string) => ({
           label,
-          data: [0],
+          data: new Array(labels.length).fill(0),
           borderColor: color,
           backgroundColor: color + '33',
           fill: false,
           tension: 0.3
         });
+        
         return {
           labels,
           datasets: [
@@ -996,25 +1090,164 @@ if (this.selectedPeriod === 'month') {
 
   // Date range picker methods
   toggleDateRangePicker() {
-    this.isDateRangePickerOpen = !this.isDateRangePickerOpen;
+    if (!this.isDateRangePickerOpen) {
+      this.openDateRangePicker();
+    } else {
+      this.closeDateRangePicker();
+    }
   }
 
   closeDateRangePicker() {
     this.isDateRangePickerOpen = false;
+    this.removeScrollListeners();
   }
 
-  applyDateRange() {
+  // Remove scroll event listeners to prevent memory leaks
+  removeScrollListeners() {
+    const wheelScrolls = document.querySelectorAll('.wheel-scroll');
+    wheelScrolls.forEach((scrollElement: any) => {
+      if (scrollElement) {
+        // Clone the element to remove all event listeners
+        const newElement = scrollElement.cloneNode(true);
+        scrollElement.parentNode.replaceChild(newElement, scrollElement);
+      }
+    });
+  }
+
+  async applyDateRange() {
+    console.log('Apply button clicked - Current dates:', {
+      startMonth: this.startMonth,
+      startDay: this.startDay,
+      startYear: this.startYear,
+      endMonth: this.endMonth,
+      endDay: this.endDay,
+      endYear: this.endYear,
+      customStartDate: this.customStartDate,
+      customEndDate: this.customEndDate
+    });
+    
+    // Ensure dates are updated before applying
+    this.updateCustomDates();
+    
+    console.log('After updateCustomDates:', {
+      customStartDate: this.customStartDate,
+      customEndDate: this.customEndDate
+    });
+    
+    // Set period to custom so the period selector shows "Custom" as selected
+    this.selectedPeriod = 'custom';
+    
+    // Close the picker
     this.isDateRangePickerOpen = false;
+    
+    // Trigger recalculation
     this.onCustomDateChange();
+    
+    // Force UI update
+    this.cdr.detectChanges();
+    
+    // Force refresh date range text
+    setTimeout(() => {
+      this.updateDateRangeText();
+      this.cdr.detectChanges();
+      console.log('Date range text after timeout:', this.dateRangeText);
+    }, 100);
+    
+    // Show confirmation toast
+    await this.showConfirmationToast();
+  }
+
+  async showConfirmationToast() {
+    const toast = await this.toastController.create({
+      message: 'Date range saved successfully!',
+      duration: 2000,
+      position: 'top',
+      color: 'success',
+      cssClass: 'custom-toast',
+      buttons: [
+        {
+          text: '✓',
+          role: 'cancel',
+          handler: () => {
+            console.log('Toast dismissed');
+          }
+        }
+      ]
+    });
+    
+    await toast.present();
   }
 
   getDateRangeText(): string {
+    console.log('getDateRangeText called with:', {
+      customStartDate: this.customStartDate,
+      customEndDate: this.customEndDate
+    });
+    
     if (!this.customStartDate || !this.customEndDate) {
+      console.log('No custom dates set, returning default text');
       return 'Select date range';
     }
     
+    try {
+      // Ensure proper date format (YYYY-MM-DD)
+      const startDateStr = this.customStartDate.includes('-') ? this.customStartDate : 
+        `${this.customStartDate.slice(0,4)}-${this.customStartDate.slice(4,6)}-${this.customStartDate.slice(6,8)}`;
+      const endDateStr = this.customEndDate.includes('-') ? this.customEndDate : 
+        `${this.customEndDate.slice(0,4)}-${this.customEndDate.slice(4,6)}-${this.customEndDate.slice(6,8)}`;
+      
+      console.log('Formatted date strings:', { startDateStr, endDateStr });
+      
+      const startDate = new Date(startDateStr);
+      const endDate = new Date(endDateStr);
+      
+      // Check if dates are valid
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        console.log('Invalid dates detected:', { startDate, endDate });
+        return 'Select date range';
+      }
+      
+      const formatDate = (date: Date) => {
+        return date.toLocaleDateString('en-US', { 
+          month: 'long', 
+          day: 'numeric', 
+          year: 'numeric' 
+        });
+      };
+      
+      const formattedText = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+      console.log('Formatted date range text:', formattedText);
+      
+      return formattedText;
+    } catch (error) {
+      console.error('Error formatting date range:', error);
+      return 'Select date range';
+    }
+  }
+
+  // Update date range text property
+  updateDateRangeText() {
+    console.log('updateDateRangeText called with:', {
+      customStartDate: this.customStartDate,
+      customEndDate: this.customEndDate
+    });
+    
+    if (!this.customStartDate || !this.customEndDate) {
+      this.dateRangeText = 'Select date range';
+      console.log('No custom dates, setting default text');
+      return;
+    }
+    
+    try {
     const startDate = new Date(this.customStartDate);
     const endDate = new Date(this.customEndDate);
+      
+      // Check if dates are valid
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        console.log('Invalid dates detected:', { startDate, endDate });
+        this.dateRangeText = 'Select date range';
+        return;
+      }
     
     const formatDate = (date: Date) => {
       return date.toLocaleDateString('en-US', { 
@@ -1024,6 +1257,261 @@ if (this.selectedPeriod === 'month') {
       });
     };
     
-    return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+      this.dateRangeText = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+      console.log('Updated dateRangeText to:', this.dateRangeText);
+      
+    } catch (error) {
+      console.error('Error formatting date range:', error);
+      this.dateRangeText = 'Select date range';
+    }
+  }
+
+  // iOS wheel picker methods
+  initializeDatePicker() {
+    // Generate available years (current year ± 5 years)
+    const currentYear = new Date().getFullYear();
+    this.availableYears = [];
+    for (let i = currentYear - 5; i <= currentYear + 5; i++) {
+      this.availableYears.push(i);
+    }
+
+    // Set month options
+    this.monthOptions = [
+      {name: 'January', value: '01'},
+      {name: 'February', value: '02'},
+      {name: 'March', value: '03'},
+      {name: 'April', value: '04'},
+      {name: 'May', value: '05'},
+      {name: 'June', value: '06'},
+      {name: 'July', value: '07'},
+      {name: 'August', value: '08'},
+      {name: 'September', value: '09'},
+      {name: 'October', value: '10'},
+      {name: 'November', value: '11'},
+      {name: 'December', value: '12'}
+    ];
+
+    // Only set default values if they're not already set
+    if (!this.startMonth || !this.startDay || !this.startYear) {
+      const now = new Date();
+      this.startMonth = String(now.getMonth() + 1).padStart(2, '0');
+      this.startDay = String(now.getDate()).padStart(2, '0');
+      this.startYear = String(now.getFullYear());
+      this.endMonth = String(now.getMonth() + 1).padStart(2, '0');
+      this.endDay = String(now.getDate()).padStart(2, '0');
+      this.endYear = String(now.getFullYear());
+    }
+
+    // Update custom dates
+    this.updateCustomDates();
+  }
+
+  // Method to open date picker with current date
+  openDateRangePicker() {
+    // Force set current date
+    const now = new Date();
+    console.log('Setting current date:', now); // Debug log
+    
+    this.startMonth = String(now.getMonth() + 1).padStart(2, '0');
+    this.startDay = String(now.getDate()).padStart(2, '0');
+    this.startYear = String(now.getFullYear());
+    this.endMonth = String(now.getMonth() + 1).padStart(2, '0');
+    this.endDay = String(now.getDate()).padStart(2, '0');
+    this.endYear = String(now.getFullYear());
+    
+    console.log('Start date set to:', this.startMonth, this.startDay, this.startYear); // Debug log
+    console.log('End date set to:', this.endMonth, this.endDay, this.endYear); // Debug log
+    
+    this.initializeDatePicker();
+    this.isDateRangePickerOpen = true;
+    
+    // Scroll to middle of duplicated content after a short delay
+    setTimeout(() => {
+      this.scrollToMiddle();
+    }, 100);
+  }
+
+  // Method to scroll to middle of duplicated content for infinite loop effect
+  scrollToMiddle() {
+    const wheelScrolls = document.querySelectorAll('.wheel-scroll');
+    wheelScrolls.forEach((scrollElement: any, index: number) => {
+      if (scrollElement) {
+        // Calculate the height of one set of items
+        const itemHeight = 24; // Height of each wheel-item
+        const itemsPerSet = scrollElement.children.length / 3; // Items in one copy
+        const oneSetHeight = itemsPerSet * itemHeight;
+        
+        // Scroll to the middle set (second copy)
+        const middlePosition = oneSetHeight;
+        scrollElement.scrollTop = middlePosition;
+        
+        console.log(`Wheel ${index}:`, {
+          totalChildren: scrollElement.children.length,
+          itemsPerSet,
+          oneSetHeight,
+          middlePosition
+        });
+        
+        // Add scroll event listener for infinite loop
+        this.addInfiniteScrollListener(scrollElement, oneSetHeight);
+      }
+    });
+  }
+
+  // Add infinite scroll behavior to wheel elements
+  addInfiniteScrollListener(scrollElement: any, oneSetHeight: number) {
+    let isScrolling = false;
+    
+    scrollElement.addEventListener('scroll', () => {
+      if (isScrolling) return;
+      
+      const scrollTop = scrollElement.scrollTop;
+      const scrollHeight = scrollElement.scrollHeight;
+      const clientHeight = scrollElement.clientHeight;
+      
+      console.log('Scroll Debug:', {
+        scrollTop,
+        scrollHeight,
+        clientHeight,
+        oneSetHeight,
+        middlePosition: oneSetHeight,
+        topThreshold: oneSetHeight * 0.5,
+        bottomThreshold: oneSetHeight * 2.5
+      });
+      
+      // If scrolled to the top (first copy), jump to middle of second copy
+      if (scrollTop <= oneSetHeight * 0.5) {
+        isScrolling = true;
+        console.log('Jumping to middle from top:', oneSetHeight);
+        scrollElement.scrollTop = oneSetHeight;
+        setTimeout(() => { isScrolling = false; }, 100);
+      }
+      // If scrolled to the bottom (third copy), jump to middle of second copy
+      else if (scrollTop >= oneSetHeight * 2.5) {
+        isScrolling = true;
+        console.log('Jumping to middle from bottom:', oneSetHeight);
+        scrollElement.scrollTop = oneSetHeight;
+        setTimeout(() => { isScrolling = false; }, 100);
+      }
+    });
+  }
+
+  // Wheel picker selection methods
+  selectStartMonth(month: string) {
+    console.log('selectStartMonth called with:', month);
+    this.startMonth = month;
+    this.updateCustomDates();
+  }
+
+  selectStartDay(day: number) {
+    console.log('selectStartDay called with:', day);
+    this.startDay = String(day).padStart(2, '0');
+    this.updateCustomDates();
+  }
+
+  selectStartYear(year: number) {
+    console.log('selectStartYear called with:', year);
+    this.startYear = String(year);
+    this.updateCustomDates();
+  }
+
+  selectEndMonth(month: string) {
+    console.log('selectEndMonth called with:', month);
+    this.endMonth = month;
+    this.updateCustomDates();
+  }
+
+  selectEndDay(day: number) {
+    console.log('selectEndDay called with:', day);
+    this.endDay = String(day).padStart(2, '0');
+    this.updateCustomDates();
+  }
+
+  selectEndYear(year: number) {
+    console.log('selectEndYear called with:', year);
+    this.endYear = String(year);
+    this.updateCustomDates();
+  }
+
+  navigateMonth(type: 'start' | 'end', direction: 'prev' | 'next') {
+    const isStart = type === 'start';
+    const monthField = isStart ? 'startMonth' : 'endMonth';
+    const yearField = isStart ? 'startYear' : 'endYear';
+    
+    let currentMonth = parseInt(this[monthField]);
+    let currentYear = parseInt(this[yearField]);
+    
+    if (direction === 'prev') {
+      currentMonth--;
+      if (currentMonth < 1) {
+        currentMonth = 12;
+        currentYear--;
+      }
+    } else {
+      currentMonth++;
+      if (currentMonth > 12) {
+        currentMonth = 1;
+        currentYear++;
+      }
+    }
+    
+    this[monthField] = String(currentMonth).padStart(2, '0');
+    this[yearField] = String(currentYear);
+    
+    this.updateCustomDates();
+  }
+
+  getDaysInMonth(month: string, year: string): number[] {
+    if (!month || !year) return [];
+    
+    const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+    const days: number[] = [];
+    
+    for (let i = 1; i <= daysInMonth; i++) {
+      days.push(i);
+    }
+    
+    return days;
+  }
+
+  private updateCustomDates() {
+    console.log('updateCustomDates called with:', {
+      startMonth: this.startMonth,
+      startDay: this.startDay,
+      startYear: this.startYear,
+      endMonth: this.endMonth,
+      endDay: this.endDay,
+      endYear: this.endYear
+    });
+    
+    if (this.startMonth && this.startDay && this.startYear) {
+      this.customStartDate = `${this.startYear}-${this.startMonth}-${this.startDay}`;
+      console.log('Updated customStartDate to:', this.customStartDate);
+    } else {
+      console.log('Start date not complete:', {
+        startMonth: this.startMonth,
+        startDay: this.startDay,
+        startYear: this.startYear
+      });
+    }
+    
+    if (this.endMonth && this.endDay && this.endYear) {
+      this.customEndDate = `${this.endYear}-${this.endMonth}-${this.endDay}`;
+      console.log('Updated customEndDate to:', this.customEndDate);
+    } else {
+      console.log('End date not complete:', {
+        endMonth: this.endMonth,
+        endDay: this.endDay,
+        endYear: this.endYear
+      });
+    }
+    
+    console.log('Final custom dates:', {
+      customStartDate: this.customStartDate,
+      customEndDate: this.customEndDate
+    });
+    
+    // Update the date range text
+    this.updateDateRangeText();
   }
 }

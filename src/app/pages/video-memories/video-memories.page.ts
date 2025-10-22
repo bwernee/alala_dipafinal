@@ -844,4 +844,10 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
     });
     await t.present();
   }
+
+  onPatientModeToggle() {
+    this.isPatientMode = !this.isPatientMode;
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    console.log('Patient mode toggled:', this.isPatientMode);
+  }
 }

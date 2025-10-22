@@ -1,173 +1,204 @@
-<ion-header class="app-header">
-  <ion-toolbar>
-    <!-- Left side: Patient/Standard toggle -->
-    <ion-buttons slot="start">
-      <ion-button class="mode-toggle mode-white" (click)="onPatientModeToggle()">
-        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
-        <span>{{ isPatientMode ? 'Patient' : 'Standard' }}</span>
-      </ion-button>
-    </ion-buttons>
-
-    <!-- App title -->
-    <ion-title class="app-title">ALALA</ion-title>
+<ion-header>
+  <ion-toolbar class="lavender-toolbar">
+    <!-- Left side: App title -->
+    <ion-title class="cute-title">ALALA</ion-title>
 
     <!-- Right side: Refresh & Settings -->
     <ion-buttons slot="end">
       <!-- Refresh button -->
-      <ion-button class="settings-btn" (click)="refreshData()" *ngIf="!isPatientMode">
+      <ion-button class="cute-icon-btn" (click)="refreshData()" *ngIf="!isPatientMode">
         <ion-icon name="refresh-outline"></ion-icon>
       </ion-button>
       
-      <ion-button *ngIf="isPatientMode" class="settings-btn" (click)="promptExitPatientMode()">
+      <ion-button *ngIf="isPatientMode" class="cute-icon-btn" (click)="promptExitPatientMode()">
         <ion-icon name="log-out-outline"></ion-icon>
       </ion-button>
-      <ion-button routerLink="/settings" class="settings-btn" *ngIf="!isPatientMode">
+      <ion-button routerLink="/settings" class="cute-icon-btn" *ngIf="!isPatientMode">
         <ion-icon name="settings-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
+<ion-content class="lavender-content" [scrollY]="false">
 
-<ion-content class="game-home-screen" [scrollEvents]="true" [fullscreen]="true">
-  <!-- Floating Background Elements -->
-  <div class="floating-circles">
-    <div class="floating-circle circle-1"></div>
-    <div class="floating-circle circle-2"></div>
-    <div class="floating-circle circle-3"></div>
-  </div>
+  <div class="lavender-container">
+    
+    <!-- Welcome Card -->
+    <div class="cute-card welcome-card">
+      <div class="card-content">
+        <div class="welcome-avatar">
+          <ion-icon name="brain-outline"></ion-icon>
+        </div>
+        <div class="welcome-text">
+          <h1>Welcome to ALALA!</h1>
+          <p>Your magical memory companion</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="floating-elements">
-    <div class="floating-emoji emoji-1">
-      <ion-icon name="brain-outline"></ion-icon>
-    </div>
-    <div class="floating-emoji emoji-2">
-      <ion-icon name="chatbubble-outline"></ion-icon>
-    </div>
-    <div class="floating-emoji emoji-3">
-      <ion-icon name="heart-outline"></ion-icon>
-    </div>
-    <div class="floating-emoji emoji-4">
-      <ion-icon name="star-outline"></ion-icon>
-    </div>
-  </div>
-
-
-  <!-- Quick Progress Summary (hidden in Patient Mode) -->
-  <div class="game-section" *ngIf="!isPatientMode">
-    <div class="section-header-text">
-      <h2>
-        <ion-icon name="analytics-outline"></ion-icon>
-        Today's Progress
-      </h2>
-      <p>Quick overview of your activity</p>
-    </div>
-    <div class="progress-summary-card">
-      <div class="summary-stats">
-        <div class="summary-stat">
-          <div class="stat-icon">
-            <ion-icon name="target-outline"></ion-icon>
+    <!-- Progress Card (hidden in Patient Mode) -->
+    <div class="cute-card progress-card" *ngIf="!isPatientMode">
+      <div class="card-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <ion-icon name="analytics-outline"></ion-icon>
           </div>
-          <div class="stat-info">
+          <div class="header-text">
+            <h2>Today's Progress</h2>
+            <p>Your amazing achievements!</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stats-container">
+        <div class="stat-card accuracy-card">
+          <div class="stat-icon">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+          </div>
+          <div class="stat-content">
             <span class="stat-number">{{ todayStats.accuracy }}%</span>
             <span class="stat-label">Accuracy</span>
           </div>
         </div>
-        <div class="summary-stat">
+        
+        <div class="stat-card cards-card">
           <div class="stat-icon">
             <ion-icon name="library-outline"></ion-icon>
           </div>
-          <div class="stat-info">
+          <div class="stat-content">
             <span class="stat-number">{{ todayStats.cardsToday }}</span>
             <span class="stat-label">Cards</span>
           </div>
         </div>
-        <div class="summary-stat">
+        
+        <div class="stat-card time-card">
           <div class="stat-icon">
             <ion-icon name="time-outline"></ion-icon>
           </div>
-          <div class="stat-info">
+          <div class="stat-content">
             <span class="stat-number">{{ todayStats.avgTime }}s</span>
             <span class="stat-label">Avg Time</span>
           </div>
         </div>
       </div>
-      <ion-button fill="clear" size="small" routerLink="/progress" class="view-details-btn">
-        View Full Report
-        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        class="cute-button"
+        routerLink="/progress">
+        <ion-icon slot="start" name="analytics-outline"></ion-icon>
+        View Full Report 📈
       </ion-button>
     </div>
-  </div>
 
-  <!-- Stacked primary cards (one row each) -->
-  <div class="game-section cards-list cards-list-spaced">
-    <div class="card-row">
-      <div class="memory-categories-card" routerLink="/memory-categories" role="button" tabindex="0" aria-label="Open Memory Categories">
-        <div class="card-glow"></div>
-        <div class="memory-categories-icon" aria-hidden="true">
-          <ion-icon name="albums-outline" class="card-icon" aria-hidden="true"></ion-icon>
+    <!-- Features Grid -->
+    <div class="features-container">
+      
+        <!-- Memory Categories Card -->
+        <div class="cute-card feature-card memory-card" routerLink="/memory-categories">
+          <div class="card-content">
+            <div class="feature-icon">
+              <ion-icon name="albums-outline"></ion-icon>
+            </div>
+            <div class="feature-content">
+              <h3>Memory Categories</h3>
+              <p>People, Places, Objects</p>
+            </div>
+            <div class="feature-action">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <h3>Memory Categories</h3>
-          <p>People, Places, Objects</p>
+
+        <!-- Media Albums Card -->
+        <div class="cute-card feature-card media-card" routerLink="/media-albums">
+          <div class="card-content">
+            <div class="feature-icon">
+              <ion-icon name="images-outline"></ion-icon>
+            </div>
+            <div class="feature-content">
+              <h3>Media Albums</h3>
+              <p>Photos & Videos Collection</p>
+            </div>
+            <div class="feature-action">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </div>
+          </div>
         </div>
-        <div class="play-button">
-          <span>Explore</span>
+
+        <!-- Brain Games Card -->
+        <div class="cute-card feature-card games-card" routerLink="/brain-games">
+          <div class="card-content">
+            <div class="feature-icon">
+              <ion-icon name="game-controller-outline"></ion-icon>
+            </div>
+            <div class="feature-content">
+              <h3>Brain Games</h3>
+              <p>Fun Cognitive Exercises</p>
+            </div>
+            <div class="feature-action">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </div>
+          </div>
         </div>
-      </div>
+
     </div>
 
-    <div class="card-row">
-      <div class="media-albums-card" routerLink="/media-albums" role="button" tabindex="0" aria-label="Open Media Albums">
-        <div class="card-glow"></div>
-        <div class="media-albums-icon" aria-hidden="true">
-          <ion-icon name="images-outline" class="card-icon" aria-hidden="true"></ion-icon>
-        </div>
-        <div class="card-body">
-          <h3>Media Albums</h3>
-          <p>Photos & Videos Collection</p>
-        </div>
-        <div class="play-button">
-          <span>Browse</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-row">
-      <div class="brain-games-card" routerLink="/brain-games" role="button" tabindex="0" aria-label="Open Brain Games">
-        <div class="card-glow"></div>
-        <div class="brain-games-icon" aria-hidden="true">
-          <ion-icon name="game-controller-outline" class="card-icon" aria-hidden="true"></ion-icon>
-        </div>
-        <div class="card-body">
-          <h3>Brain Games</h3>
-          <p>Fun Cognitive Exercises</p>
-        </div>
-        <div class="play-button">
-          <span>Play</span>
-        </div>
-      </div>
-    </div>
   </div>
 </ion-content>
 
-<!-- Tab Navigation Footer (hidden in Patient Mode) -->
-<div class="tab-footer" *ngIf="!isPatientMode">
-  <div class="tab-nav">
-    <div class="tab-item" routerLink="/people" aria-label="People">
-      <ion-icon name="albums-outline"></ion-icon>
-      <span>People</span>
-    </div>
-
-    <div class="tab-item center-home active" routerLink="/home" aria-label="Home">
-      <div class="home-circle">
+<!-- Caregiver Bottom Navigation -->
+<div class="caregiver-bottom-nav" *ngIf="!isPatientMode">
+  <div class="nav-container">
+    
+    <div class="nav-item active" routerLink="/home">
+      <div class="nav-icon home-icon">
         <ion-icon name="home"></ion-icon>
       </div>
+      <span class="nav-label">Home</span>
+    </div>
+    
+           <div class="nav-item" routerLink="/video-memories">
+             <div class="nav-icon">
+               <ion-icon name="videocam-outline"></ion-icon>
+             </div>
+             <span class="nav-label">Videos</span>
+           </div>
+    
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/progress">
+      <div class="nav-icon progress-icon">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Progress</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/profile">
+      <div class="nav-icon">
+        <ion-icon name="person-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Profile</span>
     </div>
 
-    <div class="tab-item" routerLink="/progress" aria-label="Progress">
-      <ion-icon name="analytics-outline"></ion-icon>
-      <span>Progress</span>
+  </div>
+</div>
+
+<!-- Patient Mode Bottom Navigation -->
+<div class="patient-bottom-nav" *ngIf="isPatientMode">
+  <div class="nav-container">
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
     </div>
   </div>
 </div>

@@ -1,113 +1,138 @@
-<ion-header class="app-header">
-  <ion-toolbar>
-    <!-- Back button (left) -->
+<ion-header>
+  <ion-toolbar class="lavender-header">
     <ion-buttons slot="start">
-      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+      <ion-button class="back-btn" fill="clear" (click)="goBack()">
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-
-    <!-- Title (center) -->
-    <ion-title class="app-title">Memory Categories</ion-title>
-
-    <!-- Add button (right, hidden in Patient Mode) -->
+    <ion-title class="lavender-title">Memory Categories</ion-title>
     <ion-buttons slot="end">
       <ion-button
-        class="icon-btn add-btn"
+        class="add-btn"
         fill="clear"
         *ngIf="!isPatientMode"
-        (click)="onAddCategory()"
-      >
+        (click)="onAddCategory()">
         <ion-icon name="add-circle-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="memory-categories-screen" fullscreen>
-  <div class="header-spacer"></div>
-  
-  <!-- Memory Categories Section -->
-  <div class="game-section">
-    <div class="section-header-text">
-      <!-- Title row with inline + button -->
-      <div class="section-title-row">
-        <h2>🧠 Explore your personal memories</h2>
-
-        <!-- Add Category button (hidden in Patient Mode) -->
+<ion-content class="lavender-content" [scrollY]="false">
+  <div class="lavender-container">
     
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <div class="welcome-content">
+        <div class="welcome-icon">🧠</div>
+        <div class="welcome-text">
+          <h1>Explore your personal memories</h1>
+          <p>Choose a category to view your saved memories</p>
+        </div>
       </div>
-
     </div>
 
-    <div class="game-grid memory-categories">
-      <!-- Default categories -->
-      <div class="game-card people-game" routerLink="/people">
-        <div class="card-glow"></div>
-        <div class="game-icon">👨‍👩‍👧‍👦</div>
-        <h3>People</h3>
-        <p>Family & Friends</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          View
+    <!-- Categories Grid -->
+    <div class="categories-grid">
+      
+      <!-- People Card -->
+      <div class="category-card people-card" routerLink="/people">
+        <div class="card-background"></div>
+        <div class="card-content">
+          <div class="card-icon">👨‍👩‍👧‍👦</div>
+          <div class="card-info">
+            <h3>People</h3>
+            <p>Family & Friends</p>
+          </div>
+          <div class="card-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
         </div>
+        <div class="card-glow"></div>
       </div>
 
-      <div class="game-card places-game" routerLink="/places">
-        <div class="card-glow"></div>
-        <div class="game-icon">🏡</div>
-        <h3>Places</h3>
-        <p>Special Locations</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          View
+      <!-- Places Card -->
+      <div class="category-card places-card" routerLink="/places">
+        <div class="card-background"></div>
+        <div class="card-content">
+          <div class="card-icon">🏡</div>
+          <div class="card-info">
+            <h3>Places</h3>
+            <p>Special Locations</p>
+          </div>
+          <div class="card-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
         </div>
+        <div class="card-glow"></div>
       </div>
 
-      <div class="game-card objects-game" routerLink="/objects">
-        <div class="card-glow"></div>
-        <div class="game-icon">🧸</div>
-        <h3>Objects</h3>
-        <p>Meaningful Items</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          View
+      <!-- Objects Card -->
+      <div class="category-card objects-card" routerLink="/objects">
+        <div class="card-background"></div>
+        <div class="card-content">
+          <div class="card-icon">🧸</div>
+          <div class="card-info">
+            <h3>Objects</h3>
+            <p>Meaningful Items</p>
+          </div>
+          <div class="card-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
         </div>
+        <div class="card-glow"></div>
       </div>
 
-      <!-- User categories (each opens /category/:id) -->
+      <!-- Custom Categories -->
       <div
-        class="game-card custom-game"
+        class="category-card custom-card"
         *ngFor="let c of userCategories"
         [routerLink]="['/category', c.id]"
-        [state]="{ categoryName: c.name }"
-        [attr.data-id]="c.id"
-        [attr.aria-label]="'Open ' + c.name + ' category'"
-        role="button"
-        tabindex="0">
-
-        <!-- TOP-RIGHT "×" delete chip (hidden in Patient Mode) -->
-        <button
-          *ngIf="!isPatientMode"
-          class="delete-chip"
-          (click)="onRemoveCategory(c, $event)"
-          title="Remove category"
-          aria-label="Remove category">
-          ×
-        </button>
-
-        <div class="card-glow"></div>
-        <div class="game-icon">{{ c.emoji || '🗂️' }}</div>
-        <h3>{{ c.name }}</h3>
-        <p>{{ c.description || 'Custom category' }}</p>
-        <div class="play-button">
-          <ion-icon name="play"></ion-icon>
-          View
+        [state]="{ categoryName: c.name }">
+        
+        <!-- Edit/Delete buttons -->
+        <div class="card-actions" *ngIf="!isPatientMode">
+          <button
+            class="action-btn edit-btn"
+            (click)="onEditCategory(c, $event)"
+            title="Edit category">
+            <ion-icon name="create-outline"></ion-icon>
+          </button>
+          <button
+            class="action-btn delete-btn"
+            (click)="onRemoveCategory(c, $event)"
+            title="Delete category">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
         </div>
+
+        <div class="card-background"></div>
+        <div class="card-content">
+          <div class="card-icon">{{ c.emoji || '🗂️' }}</div>
+          <div class="card-info">
+            <h3>{{ c.name }}</h3>
+            <p>{{ c.description || 'Custom category' }}</p>
+          </div>
+          <div class="card-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+        <div class="card-glow"></div>
       </div>
+
     </div>
+
+    <!-- Add Category Button -->
+    <div class="add-category-section" *ngIf="!isPatientMode">
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        class="add-category-btn"
+        (click)="onAddCategory()">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Create New Category
+      </ion-button>
+    </div>
+
   </div>
-
-
- 
 </ion-content>

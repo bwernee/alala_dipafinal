@@ -294,12 +294,27 @@ export class FirebaseService {
       { type: 'photo' | 'video' | 'manual'; category?: 'people' | 'places' | 'objects' | 'custom-category' | 'photo-memories'; categoryId?: string }
   ): Promise<string> {
     const user = this.getCurrentUser();
-    if (!user) throw new Error('User not authenticated');
+    if (!user) {
+      console.error('createFlashcard: User not authenticated');
+      throw new Error('User not authenticated. Please log in and try again.');
+    }
+
+    // Validate required fields
+    if (!card.label || card.label.trim().length === 0) {
+      throw new Error('Flashcard label is required');
+    }
+    if (!card.src || card.src.trim().length === 0) {
+      throw new Error('Flashcard image is required');
+    }
 
     // role check (patient cannot create)
-    const profile = await this.getUserProfile(user.uid);
-    if (profile?.role === 'patient') {
-      throw new Error('Patients cannot create content');
+    try {
+      const profile = await this.getUserProfile(user.uid);
+      if (profile?.role === 'patient') {
+        throw new Error('Patients cannot create content');
+      }
+    } catch (profileError) {
+      console.warn('Could not check user profile, proceeding with flashcard creation:', profileError);
     }
 
     const cardId = `card_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
@@ -307,21 +322,34 @@ export class FirebaseService {
       id: cardId,
       userId: user.uid,
       createdAt: Date.now(),
-      ...card
+      label: card.label.trim(),
+      src: card.src.trim(),
+      audio: card.audio || null,
+      duration: card.duration || 0,
+      type: card.type
     });
 
     // Determine structured path under userFlashcards
     const builtinCategory = (card as any).category as string | undefined;
     const customCategoryId = (card as any).categoryId as string | undefined;
 
-    if (builtinCategory && ['people','places','objects','custom-category','photo-memories'].includes(builtinCategory)) {
-      await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', builtinCategory, 'cards', cardId), data);
-    } else if (customCategoryId) {
-      // Store custom-category cards under userFlashcards/custom-category/cards/{id} with categoryId inside the doc
-      await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', 'custom-category', 'cards', cardId), this.sanitizeForFirestore({ ...data, categoryId: customCategoryId }));
-    } else {
-      // Fallback: default to photo-memories bucket if no category provided
-      await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', 'photo-memories', 'cards', cardId), data);
+    try {
+      if (builtinCategory && ['people','places','objects','custom-category','photo-memories'].includes(builtinCategory)) {
+        await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', builtinCategory, 'cards', cardId), data);
+        console.log(`Flashcard saved to ${builtinCategory} category`);
+      } else if (customCategoryId) {
+        // Store custom-category cards under userFlashcards/custom-category/cards/{id} with categoryId inside the doc
+        const customData = this.sanitizeForFirestore({ ...data, categoryId: customCategoryId });
+        await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', 'custom-category', 'cards', cardId), customData);
+        console.log(`Flashcard saved to custom category ${customCategoryId}`);
+      } else {
+        // Fallback: default to photo-memories bucket if no category provided
+        await setDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', 'photo-memories', 'cards', cardId), data);
+        console.log('Flashcard saved to photo-memories category');
+      }
+    } catch (firestoreError) {
+      console.error('Firestore write error:', firestoreError);
+      throw new Error(`Failed to save flashcard to database: ${firestoreError instanceof Error ? firestoreError.message : 'Unknown error'}`);
     }
 
     // Auto-create activity entries for games referencing this card
@@ -531,6 +559,28 @@ export class FirebaseService {
     return this.auth.currentUser;
   }
 
+  async getPatientInfo(): Promise<any> {
+    try {
+      const user = this.getCurrentUser();
+      if (!user) {
+        throw new Error('No user logged in');
+      }
+
+      const userDocRef = doc(this.firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+      
+      if (userDoc.exists()) {
+        const userData = userDoc.data() as UserData;
+        return userData.patientInfo || null;
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('Error getting patient info:', error);
+      return null;
+    }
+  }
+
   /** Send password reset email */
   async sendPasswordReset(email: string): Promise<void> {
     const auth = this.auth;
@@ -694,10 +744,32 @@ export class FirebaseService {
   /** Update a flashcard in structured userFlashcards path */
   async updateStructuredFlashcard(cardId: string, category: string, updates: Partial<Record<string, any>>): Promise<void> {
     const user = this.getCurrentUser();
-    if (!user) throw new Error('User not authenticated');
+    if (!user) {
+      console.error('updateStructuredFlashcard: User not authenticated');
+      throw new Error('User not authenticated. Please log in and try again.');
+    }
 
+    if (!cardId || cardId.trim().length === 0) {
+      throw new Error('Card ID is required');
+    }
+
+    if (!category || category.trim().length === 0) {
+      throw new Error('Category is required');
+    }
+
+    // Validate updates
     const sanitized = this.sanitizeForFirestore(updates);
-    await updateDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', category, 'cards', cardId), sanitized);
+    if (Object.keys(sanitized).length === 0) {
+      throw new Error('No valid updates provided');
+    }
+
+    try {
+      await updateDoc(doc(this.firestore, 'users', user.uid, 'userFlashcards', category, 'cards', cardId), sanitized);
+      console.log(`Flashcard ${cardId} updated in ${category} category`);
+    } catch (firestoreError) {
+      console.error('Firestore update error:', firestoreError);
+      throw new Error(`Failed to update flashcard: ${firestoreError instanceof Error ? firestoreError.message : 'Unknown error'}`);
+    }
 
     // Notify UI to refresh cross-views (same-device event)
     try { window.dispatchEvent(new CustomEvent('flashcard-updated', { detail: { cardId, category, updates } })); } catch {}

@@ -12,6 +12,9 @@
 
     <!-- Add button (right) -->
     <ion-buttons slot="end">
+      <ion-button class="icon-btn settings-btn" fill="clear" (click)="refreshData()" *ngIf="!isPatientMode">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
       <ion-button class="icon-btn settings-btn" fill="clear" [routerLink]="['/add-flashcard']" [queryParams]="{ defaultCategory: 'objects' }" *ngIf="!isPatientMode">
         <ion-icon name="add-circle-outline"></ion-icon>
       </ion-button>
@@ -84,43 +87,49 @@
 
       <!-- Image -->
       <div class="area area-image">
-        <div class="image-container">
+        <div class="image-container" (click)="openImageModal()">
           <img
             [src]="currentCard.image"
             [alt]="currentCard.label || 'Object'" />
         </div>
       </div>
 
-      <!-- Play / Pause -->
+      <!-- Audio Player -->
       <div class="area area-controls">
-        <ion-button
-          shape="round"
-          fill="solid"
-          color="light"
-          size="large"
-          class="play-btn"
-          (click)="toggleAudio()"
-          [disabled]="!currentCard.audio">
-          <ion-icon slot="icon-only" [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
-        </ion-button>
-      </div>
-
-      <!-- Slider + Duration -->
-      <div class="area area-timeline">
-        <div class="audio-timeline" [class.disabled]="!currentCard.audio">
-          <ion-range
-            [min]="0"
-            [max]="duration"
-            [value]="currentTime"
-            [disabled]="!currentCard.audio"
-            [snaps]="false"
-            [ticks]="false"
-            step="0.01"
-            (ionInput)="seekAudio($event)">
-          </ion-range>
-          <div class="time-display">
-            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
+        <div *ngIf="currentCard.audio" class="audio-player">
+          <div class="player-header">
+            <ion-icon name="headset" color="primary"></ion-icon>
+            <span>Audio</span>
           </div>
+
+          <div class="player-controls">
+            <ion-button shape="round" size="large" fill="solid" color="light" (click)="toggleAudio()">
+              <ion-icon [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
+            </ion-button>
+
+            <div class="progress-container">
+              <div class="slider-seeker-row">
+                <ion-range
+                  min="0"
+                  [max]="duration"
+                  [value]="currentTime"
+                  (ionChange)="seekAudio($event)"
+                  step="0.01"
+                  color="primary"
+                  class="audio-slider">
+                </ion-range>
+                <div class="time-display">
+                  <span>{{ formatTime(currentTime) }}</span>
+                  <span>{{ formatTime(duration) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div *ngIf="!currentCard.audio" class="no-audio-message">
+          <ion-icon name="volume-mute" color="medium"></ion-icon>
+          <span>No audio available</span>
         </div>
       </div>
 
@@ -150,4 +159,29 @@
       </div>
     </div>
   </div>
+
+  <!-- Image Modal -->
+  <ion-modal [isOpen]="isImageModalOpen" (didDismiss)="closeImageModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>{{ currentCard?.label || 'Object' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeImageModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="image-modal-content">
+        <div class="full-image-container">
+          <img 
+            [src]="currentCard?.image" 
+            [alt]="currentCard?.label || 'Object'"
+            class="full-image"
+          />
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

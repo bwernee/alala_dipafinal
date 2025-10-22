@@ -104,7 +104,11 @@ const routes: Routes = [
   {
     path: 'recent-sessions',
     loadChildren: () => import('./pages/recent-sessions/recent-sessions.module').then( m => m.RecentSessionsPageModule)
+  },  {
+    path: 'profile',
+    loadChildren: () => import('./pages/profile/profile.module').then( m => m.ProfilePageModule)
   }
+
 
 
 

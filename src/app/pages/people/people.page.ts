@@ -37,11 +37,20 @@ export class PeoplePage implements OnInit, OnDestroy {
   skipCount = 0;
   skippedCardIds: string[] = [];
 
+  // Image modal
+  isImageModalOpen = false;
+
+  // Audio context management
+  private audioContext: AudioContext | null = null;
+
   private modeListener = (e: any) => {
     this.isPatientMode = !!e?.detail;
   };
 
   private flashcardsUnsub?: Unsubscribe;
+  
+  // Debounce mechanism to prevent excessive calls
+  private refreshTimeout: any = null;
 
   constructor(
     private router: Router, 
@@ -53,7 +62,7 @@ export class PeoplePage implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.loadPatientMode();
+    this.checkPatientMode();
     this.peopleCards = this.getCards();
     if (this.peopleCards.length > 0) this.setCard(0);
 
@@ -70,14 +79,43 @@ export class PeoplePage implements OnInit, OnDestroy {
       if (this.peopleCards.length > 0) this.setCard(0);
       this.attachFlashcardsSubscription();
     });
+
+    // Listen for flashcard updates from add-flashcard page
+    window.addEventListener('flashcard-added', (e: any) => {
+      console.log('👥 People page: Flashcard added event received', e.detail);
+      if (e.detail?.category === 'people') {
+        console.log('👥 People page: People flashcard added, reloading from local storage...');
+        // Load from local storage immediately (like Photo Memories does)
+        this.reloadFromLocalStorage();
+        // Don't call refreshData() here to avoid infinite loops
+      }
+    });
+    
+    window.addEventListener('flashcard-updated', (e: any) => {
+      console.log('👥 People page: Flashcard updated event received', e.detail);
+      if (e.detail?.category === 'people') {
+        console.log('👥 People page: People flashcard updated, reloading from local storage...');
+        // Load from local storage immediately
+        this.reloadFromLocalStorage();
+        // Don't call refreshData() here to avoid infinite loops
+      }
+    });
   }
 
   // Refresh when returning from Add page
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    console.log('👥 People page: ionViewWillEnter called');
+    
+    // Always try to load from local storage first (like Photo Memories does)
     this.peopleCards = this.getCards();
+    console.log('👥 People page: Cards from local storage:', this.peopleCards.length);
+    
     if (this.peopleCards.length === 0) {
       this.currentCard = null;
       this.stopAudio();
+      // Only try Firebase if no local data exists
+      console.log('👥 People page: No cards in local storage, trying Firebase...');
+      await this.loadFlashcardsDirectly();
     } else if (!this.currentCard) {
       this.setCard(0);
     } else {
@@ -85,6 +123,13 @@ export class PeoplePage implements OnInit, OnDestroy {
       const idx = Math.min(this.currentIndex, this.peopleCards.length - 1);
       this.setCard(idx);
     }
+    
+    // Only re-establish Firebase subscription if not already active
+    if (!this.flashcardsUnsub) {
+      this.attachFlashcardsSubscription();
+    }
+    
+    console.log('👥 People page: ionViewWillEnter completed, cards:', this.peopleCards.length);
   }
 
   ngOnDestroy() {
@@ -92,6 +137,11 @@ export class PeoplePage implements OnInit, OnDestroy {
     try { this.flashcardsUnsub?.(); } catch {}
     this.stopAudio();
     this.persistSessionHistory();
+    
+    // Clean up timeout
+    if (this.refreshTimeout) {
+      clearTimeout(this.refreshTimeout);
+    }
   }
 
   // ===== Patient mode =====
@@ -99,6 +149,17 @@ export class PeoplePage implements OnInit, OnDestroy {
     try {
       this.isPatientMode = localStorage.getItem('patientMode') === 'true';
     } catch { this.isPatientMode = false; }
+  }
+  
+  // Handle patient mode toggle from footer
+  onPatientModeToggle() {
+    this.isPatientMode = !this.isPatientMode;
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new CustomEvent('patientMode-changed', {
+      detail: this.isPatientMode
+    }));
   }
 
   // ===== Data IO =====
@@ -118,10 +179,24 @@ export class PeoplePage implements OnInit, OnDestroy {
   private attachFlashcardsSubscription() {
     try {
       this.flashcardsUnsub?.();
+      
+      // Debug: Check user authentication
+      const user = this.firebaseService.getCurrentUser();
+      console.log('👥 People page: Current user:', user?.uid || 'NO USER');
+      
+      if (!user) {
+        console.warn('👥 People page: No authenticated user, cannot load flashcards');
+        return;
+      }
+      
       // Use structured game flashcards subscription (merges structured + flat paths)
-      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.(async (all: any[]) => {
+      this.flashcardsUnsub = this.firebaseService.subscribeToGameFlashcards((all: any[]) => {
+        console.log('👥 People page: Received flashcards from Firebase:', all?.length || 0, 'total');
+        
         // Filter for builtin People category
         const people = (all || []).filter((c: any) => (c?.category || '').toLowerCase() === 'people');
+        console.log('👥 People page: Filtered people cards:', people.length);
+        
         // Map to local shape and de-duplicate by label+image
         const seen = new Set<string>();
         const mapped = people
@@ -137,14 +212,28 @@ export class PeoplePage implements OnInit, OnDestroy {
             if (seen.has(key)) return false; seen.add(key); return true;
           });
         
-        // Newest first (createdAt sorting is already applied upstream, but enforce here)
-        // Update local storage for offline support
-        this.saveCards(mapped);
+        console.log('👥 People page: Final mapped cards:', mapped.length);
         
-        this.peopleCards = mapped;
-        if (this.peopleCards.length > 0 && !this.currentCard) this.setCard(0);
-        
-        console.log(`👥 People page: Loaded ${mapped.length} people flashcards from Firebase`);
+        // Only update if Firebase has data, otherwise preserve local storage
+        if (mapped.length > 0) {
+          console.log('👥 People page: Firebase has data, updating with Firebase cards');
+          // Newest first (createdAt sorting is already applied upstream, but enforce here)
+          // Update local storage for offline support
+          this.saveCards(mapped);
+          
+          this.peopleCards = mapped;
+          if (this.peopleCards.length > 0 && !this.currentCard) this.setCard(0);
+          
+          console.log(`👥 People page: Loaded ${mapped.length} people flashcards from Firebase`);
+        } else {
+          console.log('👥 People page: Firebase returned empty, preserving local storage data');
+          // Don't override local storage data if Firebase is empty
+          // Just ensure we have the current local data displayed
+          if (this.peopleCards.length === 0) {
+            this.peopleCards = this.getCards();
+            if (this.peopleCards.length > 0 && !this.currentCard) this.setCard(0);
+          }
+        }
       });
     } catch (e) {
       console.error('Failed to attach flashcards subscription:', e);
@@ -165,9 +254,28 @@ export class PeoplePage implements OnInit, OnDestroy {
 
     const storedDur = Number(this.currentCard?.duration ?? 0);
     this.buildPlayer(this.currentCard?.audio, storedDur);
+    
+    // Force UI update for the new card
+    this.cdr.detectChanges();
   }
-  nextCard() { this.setCard(this.currentIndex + 1); }
-  prevCard() { this.setCard(this.currentIndex - 1); }
+  
+  nextCard() { 
+    this.setCard(this.currentIndex + 1); 
+  }
+  
+  prevCard() { 
+    this.setCard(this.currentIndex - 1); 
+  }
+  
+  // Check if we can go to previous card
+  canGoPrevious(): boolean {
+    return this.peopleCards.length > 0;
+  }
+  
+  // Check if we can go to next card
+  canGoNext(): boolean {
+    return this.peopleCards.length > 0;
+  }
 
   // ===== Skip (recorded) =====
   skipCurrent() {
@@ -216,8 +324,29 @@ export class PeoplePage implements OnInit, OnDestroy {
       return;
     }
 
-    this.currentAudio = new Audio(src);
+    console.log('🎵 People page - Building audio player with source:', src.substring(0, 50), 'Length:', src.length);
+
+    // Create audio element with optimized settings to prevent echo
+    this.currentAudio = new Audio();
+    this.currentAudio.src = src;
     this.currentAudio.preload = 'metadata';
+    this.currentAudio.crossOrigin = 'anonymous'; // Prevent CORS issues
+    this.currentAudio.volume = 1.0; // Full volume
+    
+    // Initialize audio context to prevent echo
+    if ('webkitAudioContext' in window || 'AudioContext' in window) {
+      try {
+        const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+        this.audioContext = new AudioContext();
+        if (this.audioContext.state === 'suspended') {
+          this.audioContext.resume();
+        }
+        console.log('🎵 Audio context initialized:', this.audioContext.state);
+      } catch (e) {
+        console.warn('Could not initialize audio context:', e);
+      }
+    }
+    
     this.isPlaying = false;
     this.currentTime = 0;
 
@@ -289,10 +418,26 @@ export class PeoplePage implements OnInit, OnDestroy {
   stopAudio() {
     this.stopRaf();
     if (this.currentAudio) {
-      try { this.currentAudio.pause(); } catch {}
-      try { this.currentAudio.src = ''; } catch {}
+      try { 
+        this.currentAudio.pause(); 
+        this.currentAudio.currentTime = 0;
+        this.currentAudio.removeAttribute('src');
+        this.currentAudio.load(); // Reset audio element
+      } catch {}
       this.currentAudio = null;
     }
+    
+    // Clean up audio context to prevent echo
+    if (this.audioContext) {
+      try {
+        this.audioContext.close();
+        this.audioContext = null;
+        console.log('🎵 Audio context closed');
+      } catch (e) {
+        console.warn('Could not close audio context:', e);
+      }
+    }
+    
     this.isPlaying = false;
     this.currentTime = 0;
   }
@@ -381,8 +526,10 @@ export class PeoplePage implements OnInit, OnDestroy {
     this.router.navigate(['/add-flashcard'], {
       queryParams: {
         defaultCategory: 'people',
-        editCardId: this.currentCard.id,
-        editLabel: this.currentCard.label
+        editLabel: this.currentCard.label,
+        editImage: this.currentCard.image,
+        editAudio: this.currentCard.audio,
+        editDuration: this.currentCard.duration || 0
       }
     });
   }
@@ -404,6 +551,188 @@ export class PeoplePage implements OnInit, OnDestroy {
 
   goBack() {
     this.router.navigate(['/memory-categories']);
+  }
+
+  // Image modal methods
+  openImageModal() {
+    if (this.currentCard?.image) {
+      this.isImageModalOpen = true;
+    }
+  }
+
+  closeImageModal() {
+    this.isImageModalOpen = false;
+  }
+  
+  // Get the current person's name for display
+  getCurrentPersonName(): string {
+    return this.currentCard?.label || 'Unknown Person';
+  }
+  
+  // Get the current person's image for display
+  getCurrentPersonImage(): string {
+    return this.currentCard?.image || '';
+  }
+  
+  // Check if current card has audio
+  hasAudio(): boolean {
+    return !!(this.currentCard?.audio);
+  }
+  
+  // Get audio duration for display
+  getAudioDuration(): number {
+    return this.duration;
+  }
+  
+  // Get current audio time for display
+  getCurrentAudioTime(): number {
+    return this.currentTime;
+  }
+  
+  // Check if we're in patient mode for footer display
+  checkPatientMode() {
+    this.loadPatientMode();
+  }
+
+  // Debug method to check Firebase data
+  async debugFirebase() {
+    console.log('🐛 DEBUG: Starting Firebase debug...');
+    
+    const user = this.firebaseService.getCurrentUser();
+    console.log('🐛 DEBUG: Current user:', user?.uid || 'NO USER');
+    
+    if (!user) {
+      console.log('🐛 DEBUG: No user found');
+      return;
+    }
+    
+    try {
+      // Check local storage
+      const localCards = this.getCards();
+      console.log('🐛 DEBUG: Local storage cards:', localCards.length);
+      
+      // Check Firebase directly
+      const allCards = await this.firebaseService.getGameFlashcardsOnce();
+      console.log('🐛 DEBUG: All Firebase cards:', allCards.length);
+      
+      const peopleCards = allCards.filter(card => card.category.toLowerCase() === 'people');
+      console.log('🐛 DEBUG: People cards from Firebase:', peopleCards.length);
+      
+      // Show detailed info
+      console.log('🐛 DEBUG: People cards details:', peopleCards);
+      
+      // Force refresh
+      await this.refreshData();
+      
+    } catch (error) {
+      console.error('🐛 DEBUG: Error during debug:', error);
+    }
+  }
+
+  // Manual refresh method with debouncing
+  async refreshData() {
+    // Clear any existing timeout
+    if (this.refreshTimeout) {
+      clearTimeout(this.refreshTimeout);
+    }
+    
+    // Debounce the refresh to prevent excessive calls
+    this.refreshTimeout = setTimeout(async () => {
+      console.log('👥 People page: Manual refresh triggered (debounced)');
+      
+      // First try direct loading from Firebase
+      await this.loadFlashcardsDirectly();
+      
+      // If still no cards, try local storage
+      if (this.peopleCards.length === 0) {
+        console.log('👥 People page: No cards from Firebase, trying local storage...');
+        this.peopleCards = this.getCards();
+        if (this.peopleCards.length > 0) {
+          this.setCard(0);
+          console.log('👥 People page: Loaded cards from local storage:', this.peopleCards.length);
+        } else {
+          this.currentCard = null;
+          this.stopAudio();
+          console.log('👥 People page: No cards found anywhere');
+        }
+      }
+      
+      // Re-establish subscription
+      this.attachFlashcardsSubscription();
+      
+      // Force UI update
+      this.cdr.detectChanges();
+      
+      console.log('👥 People page: Refresh completed, total cards:', this.peopleCards.length);
+    }, 300); // 300ms debounce
+  }
+
+  // Force reload from local storage (like Photo Memories does)
+  reloadFromLocalStorage() {
+    console.log('👥 People page: Force reloading from local storage...');
+    console.log('👥 People page: Storage key:', this.storageKey());
+    console.log('👥 People page: Raw localStorage data:', localStorage.getItem(this.storageKey()));
+    
+    const previousCount = this.peopleCards.length;
+    this.peopleCards = this.getCards();
+    console.log('👥 People page: Reloaded cards from local storage:', this.peopleCards.length);
+    console.log('👥 People page: Cards data:', this.peopleCards);
+    
+    // Only update UI if data actually changed
+    if (previousCount !== this.peopleCards.length) {
+      console.log('👥 People page: Card count changed, updating UI...');
+      if (this.peopleCards.length > 0 && !this.currentCard) {
+        this.setCard(0);
+      } else if (this.peopleCards.length === 0) {
+        this.currentCard = null;
+        this.stopAudio();
+      }
+      
+      // Force UI update only when data changes
+      this.cdr.detectChanges();
+    } else {
+      console.log('👥 People page: Card count unchanged, skipping UI update');
+    }
+  }
+
+  // Direct Firebase loading as fallback
+  async loadFlashcardsDirectly() {
+    try {
+      const user = this.firebaseService.getCurrentUser();
+      if (!user) {
+        console.warn('👥 People page: No user for direct loading');
+        return;
+      }
+
+      console.log('👥 People page: Loading flashcards directly from Firebase');
+      
+      // Use the Firebase service method instead of direct imports
+      const allCards = await this.firebaseService.getGameFlashcardsOnce();
+      console.log('👥 People page: All cards from Firebase:', allCards.length);
+      
+      // Filter for people cards
+      const peopleCards = allCards.filter(card => card.category.toLowerCase() === 'people');
+      console.log('👥 People page: People cards from Firebase:', peopleCards.length);
+      
+      if (peopleCards.length > 0) {
+        const mappedCards = peopleCards.map(card => ({
+          id: card.id,
+          label: card.label,
+          image: card.image,
+          audio: card.audio,
+          duration: card.duration || 0
+        }));
+        
+        console.log('👥 People page: Mapped cards:', mappedCards.length);
+        this.peopleCards = mappedCards;
+        this.saveCards(mappedCards);
+        if (!this.currentCard) this.setCard(0);
+      } else {
+        console.log('👥 People page: No people cards found in Firebase');
+      }
+    } catch (error) {
+      console.error('👥 People page: Direct loading failed:', error);
+    }
   }
 }
 

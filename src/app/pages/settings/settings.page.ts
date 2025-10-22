@@ -15,6 +15,7 @@ export class SettingsPage implements OnInit {
   qrCodeData = '';
   qrCodeImage = '';
   showQRCode = false;
+  isPatientMode: boolean = false;
 
   // === Security code (alphanumeric, no vowels/Y, unique locally) ===
   securityCode = '';
@@ -29,6 +30,7 @@ export class SettingsPage implements OnInit {
   maskedPin = '—';
   revealedPin = '';
   showMasked = true;
+  isEditingPassword = false;
 
 
   saving = false;
@@ -57,6 +59,15 @@ export class SettingsPage implements OnInit {
   isScanning = false;
   isAddingContact = false;
 
+  // Dropdown sections state
+  expandedSections: { [key: string]: boolean } = {
+    security: false,
+    password: false,
+    qr: false,
+    contacts: false,
+    options: false
+  };
+
   constructor(
     private router: Router,
     private alertCtrl: AlertController,
@@ -69,6 +80,7 @@ export class SettingsPage implements OnInit {
     this.loadUserDataFromFirebase();
     this.loadPinState();
     this.loadTrustedContacts();
+    this.checkPatientMode();
   }
 
   async loadUserDataFromFirebase() {
@@ -345,6 +357,7 @@ export class SettingsPage implements OnInit {
     localStorage.setItem('caregiverPin', this.form.newPin);
     this.form = { currentPin: '', newPin: '', confirmPin: '' };
     this.showCurrent = this.showNew = this.showConfirm = false;
+    this.isEditingPassword = false; // Close editing mode
 
     this.loadPinState();
     await this.toast(savedPin ? 'Password updated' : 'Password set', 'success');
@@ -550,6 +563,57 @@ export class SettingsPage implements OnInit {
       month: 'short',
       day: 'numeric'
     });
+  }
+
+  onPatientModeToggle() {
+    this.isPatientMode = !this.isPatientMode;
+    localStorage.setItem('patientMode', this.isPatientMode.toString());
+    console.log('Patient mode toggled:', this.isPatientMode);
+  }
+
+  startPasswordEdit() {
+    this.isEditingPassword = true;
+    // Clear form when starting to edit
+    this.form = {
+      currentPin: '',
+      newPin: '',
+      confirmPin: ''
+    };
+  }
+
+  cancelPasswordEdit() {
+    this.isEditingPassword = false;
+    // Clear form when canceling
+    this.form = {
+      currentPin: '',
+      newPin: '',
+      confirmPin: ''
+    };
+  }
+
+  private checkPatientMode() {
+    // Check if we're in patient mode
+    const patientMode = localStorage.getItem('patientMode');
+    this.isPatientMode = patientMode === 'true';
+  }
+
+  // Dropdown functionality
+  toggleSection(section: string) {
+    this.expandedSections[section] = !this.expandedSections[section];
+  }
+
+  // New security methods
+  changePassword() {
+    // Navigate to password change page or show modal
+    this.toast('Password change feature coming soon!', 'primary');
+  }
+
+  enableTwoFactor() {
+    this.toast('Two-factor authentication coming soon!', 'primary');
+  }
+
+  viewLoginHistory() {
+    this.toast('Login history feature coming soon!', 'primary');
   }
 
 }

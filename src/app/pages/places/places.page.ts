@@ -37,6 +37,12 @@ export class PlacesPage implements OnInit, OnDestroy {
   skipCount = 0;
   skippedCardIds: string[] = [];
 
+  // Image modal
+  isImageModalOpen = false;
+
+  // Audio context management
+  private audioContext: AudioContext | null = null;
+
   private modeListener = (e: any) => {
     this.isPatientMode = !!e?.detail;
   };
@@ -63,6 +69,35 @@ export class PlacesPage implements OnInit, OnDestroy {
 
     // Cross-device realtime: subscribe to flashcards and filter Places
     this.attachFlashcardsSubscription();
+
+    // Listen for user login events to refresh data
+    window.addEventListener('user-logged-in', (e: any) => {
+      console.log('Places page: User logged in event received', e.detail);
+      this.placeCards = this.getCards();
+      if (this.placeCards.length > 0) this.setCard(0);
+      this.attachFlashcardsSubscription();
+    });
+
+    // Listen for flashcard updates from add-flashcard page
+    window.addEventListener('flashcard-added', (e: any) => {
+      console.log('📍 Places page: Flashcard added event received', e.detail);
+      if (e.detail?.category === 'places') {
+        console.log('📍 Places page: Places flashcard added, reloading from local storage...');
+        // Load from local storage immediately (like Photo Memories does)
+        this.reloadFromLocalStorage();
+        // Don't call refreshData() here to avoid lag and infinite loops
+      }
+    });
+    
+    window.addEventListener('flashcard-updated', (e: any) => {
+      console.log('📍 Places page: Flashcard updated event received', e.detail);
+      if (e.detail?.category === 'places') {
+        console.log('📍 Places page: Places flashcard updated, reloading from local storage...');
+        // Load from local storage immediately
+        this.reloadFromLocalStorage();
+        // Don't call refreshData() here to avoid lag and infinite loops
+      }
+    });
   }
 
   ionViewWillEnter() {
@@ -333,8 +368,10 @@ export class PlacesPage implements OnInit, OnDestroy {
     this.router.navigate(['/add-flashcard'], {
       queryParams: {
         defaultCategory: 'places',
-        editCardId: this.currentCard.id,
-        editLabel: this.currentCard.label
+        editLabel: this.currentCard.label,
+        editImage: this.currentCard.image,
+        editAudio: this.currentCard.audio,
+        editDuration: this.currentCard.duration || 0
       }
     });
   }
@@ -361,31 +398,153 @@ export class PlacesPage implements OnInit, OnDestroy {
   private attachFlashcardsSubscription() {
     try {
       this.flashcardsUnsub?.();
-      // Use structured + flat merged game subscription for Places category
-      this.flashcardsUnsub = (this.firebaseService as any).subscribeToGameFlashcards?.(async (all: any[]) => {
+      
+      // Debug: Check user authentication
+      const user = this.firebaseService.getCurrentUser();
+      console.log('📍 Places page: Current user:', user?.uid || 'NO USER');
+      
+      if (!user) {
+        console.warn('📍 Places page: No authenticated user, cannot load flashcards');
+        return;
+      }
+      
+      // Use structured game flashcards subscription (merges structured + flat paths)
+      this.flashcardsUnsub = this.firebaseService.subscribeToGameFlashcards((all: any[]) => {
+        console.log('📍 Places page: Received flashcards from Firebase:', all?.length || 0, 'total');
+        
+        // Filter for builtin Places category
         const places = (all || []).filter((c: any) => (c?.category || '').toLowerCase() === 'places');
+        console.log('📍 Places page: Filtered places cards:', places.length);
+        
+        // Map to local shape and de-duplicate by label+image
         const seen = new Set<string>();
         const mapped = places
-          .map((c: any) => ({ id: c.id, label: c.label, image: c.src || c.image, audio: c.audio || undefined, duration: Number(c.duration || 0) }))
-          .filter((c: any) => { const key = `${(c.label||'').toLowerCase()}::${c.image||''}`; if (seen.has(key)) return false; seen.add(key); return true; });
+          .map((c: any) => ({
+            id: c.id,
+            label: c.label,
+            image: c.src || c.image,
+            audio: c.audio || undefined,
+            duration: Number(c.duration || 0)
+          }))
+          .filter((c: any) => {
+            const key = `${(c.label||'').toLowerCase()}::${c.image||''}`;
+            if (seen.has(key)) return false; seen.add(key); return true;
+          });
         
-        console.log('📍 Places loaded cards:', mapped.map(c => ({ 
-          label: c.label, 
-          hasAudio: !!c.audio, 
-          audioSrc: c.audio?.substring(0, 50),
-          duration: c.duration 
-        })));
+        console.log('📍 Places page: Final mapped cards:', mapped.length);
         
-        // Update local storage for offline support
-        this.saveCards(mapped);
-        
-        this.placeCards = mapped;
-        if (this.placeCards.length > 0 && !this.currentCard) this.setCard(0);
-        
-        console.log(`📍 Places page: Loaded ${mapped.length} places flashcards from Firebase`);
+        // Only update if Firebase has data, otherwise preserve local storage
+        if (mapped.length > 0) {
+          console.log('📍 Places page: Firebase has data, updating with Firebase cards');
+          // Update local storage for offline support
+          this.saveCards(mapped);
+          
+          this.placeCards = mapped;
+          if (this.placeCards.length > 0 && !this.currentCard) this.setCard(0);
+          
+          console.log(`📍 Places page: Loaded ${mapped.length} places flashcards from Firebase`);
+        } else {
+          console.log('📍 Places page: Firebase returned empty, preserving local storage data');
+          // Don't override local storage data if Firebase is empty
+          if (this.placeCards.length === 0) {
+            this.placeCards = this.getCards();
+            if (this.placeCards.length > 0 && !this.currentCard) this.setCard(0);
+          }
+        }
       });
     } catch (e) {
       console.error('Failed to attach flashcards subscription:', e);
+    }
+  }
+
+  // Image modal methods
+  openImageModal() {
+    if (this.currentCard?.image) {
+      this.isImageModalOpen = true;
+    }
+  }
+
+  closeImageModal() {
+    this.isImageModalOpen = false;
+  }
+
+  // Force reload from local storage (lightweight, no Firebase calls)
+  reloadFromLocalStorage() {
+    console.log('📍 Places page: Force reloading from local storage...');
+    const previousCount = this.placeCards.length;
+    this.placeCards = this.getCards();
+    console.log('📍 Places page: Reloaded cards from local storage:', this.placeCards.length);
+    
+    // Only update UI if data actually changed
+    if (previousCount !== this.placeCards.length) {
+      if (this.placeCards.length > 0 && !this.currentCard) {
+        this.setCard(0);
+      } else if (this.placeCards.length === 0) {
+        this.currentCard = null;
+        this.stopAudio();
+      }
+      
+      // Force UI update only when data changes
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Manual refresh method
+  async refreshData() {
+    console.log('📍 Places page: Manual refresh triggered');
+    this.placeCards = this.getCards();
+    if (this.placeCards.length > 0) {
+      this.setCard(0);
+    } else {
+      this.currentCard = null;
+      this.stopAudio();
+    }
+    this.attachFlashcardsSubscription();
+    
+    // If no cards found, try direct loading as fallback
+    if (this.placeCards.length === 0) {
+      console.log('📍 Places page: No cards found, trying direct loading...');
+      await this.loadFlashcardsDirectly();
+    }
+  }
+
+  // Direct Firebase loading as fallback
+  async loadFlashcardsDirectly() {
+    try {
+      const user = this.firebaseService.getCurrentUser();
+      if (!user) {
+        console.warn('📍 Places page: No user for direct loading');
+        return;
+      }
+
+      console.log('📍 Places page: Loading flashcards directly from Firebase');
+      
+      // Import Firebase functions dynamically
+      const { getDocs, collection, query, orderBy } = await import('@angular/fire/firestore');
+      const { getFirestore } = await import('@angular/fire/firestore');
+      
+      const firestore = getFirestore();
+      const placesRef = collection(firestore, 'users', user.uid, 'userFlashcards', 'places', 'cards');
+      const q = query(placesRef, orderBy('createdAt', 'desc'));
+      
+      const snapshot = await getDocs(q);
+      const cards = snapshot.docs.map(doc => ({
+        id: doc.id,
+        label: doc.data()['label'],
+        image: doc.data()['src'] || doc.data()['image'],
+        audio: doc.data()['audio'],
+        duration: doc.data()['duration'] || 0
+      }));
+
+      console.log('📍 Places page: Direct load result:', cards.length, 'cards');
+      
+      if (cards.length > 0) {
+        this.placeCards = cards;
+        this.saveCards(cards);
+        if (!this.currentCard) this.setCard(0);
+      }
+    } catch (error) {
+      console.error('📍 Places page: Direct loading failed:', error);
     }
   }
 }

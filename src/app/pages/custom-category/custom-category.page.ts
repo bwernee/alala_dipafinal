@@ -73,6 +73,16 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
     this.isPatientMode = !!e?.detail;
   };
 
+  private onFlashcardUpdated = (e: any) => {
+    // Reload cards when a flashcard is updated
+    this.loadDisplayCards();
+  };
+
+  private onFlashcardAdded = (e: any) => {
+    // Reload cards when a new flashcard is added
+    this.loadDisplayCards();
+  };
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -87,6 +97,8 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
 
   ngOnInit() {
     window.addEventListener('patientMode-changed', this.modeListener);
+    window.addEventListener('flashcard-updated', this.onFlashcardUpdated);
+    window.addEventListener('flashcard-added', this.onFlashcardAdded);
 
     // Which category?
     this.id = this.route.snapshot.paramMap.get('id') || '';
@@ -114,7 +126,10 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     window.removeEventListener('patientMode-changed', this.modeListener);
+    window.removeEventListener('flashcard-updated', this.onFlashcardUpdated);
+    window.removeEventListener('flashcard-added', this.onFlashcardAdded);
     this.stopAudio();
+    this.stopRaf();
   }
 
   /* ---------- Storage helpers ---------- */
@@ -137,7 +152,11 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
     const raw = this.getRawCards();
     // Only use photo cards so UI matches People page
     const photos = raw.filter(c => c.type === 'photo');
-    this.displayCards = photos.map(c => ({
+    
+    // Sort by createdAt in descending order (newest first)
+    const sortedPhotos = photos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    
+    this.displayCards = sortedPhotos.map(c => ({
       id: c.id,
       label: c.label || 'Untitled',
       image: c.src,
@@ -153,7 +172,8 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
     })));
 
     if (this.displayCards.length > 0) {
-      this.setCard(Math.min(this.currentIndex, this.displayCards.length - 1));
+      // Always show the first card (newest) when loading
+      this.setCard(0);
     } else {
       this.currentCard = null;
       this.stopAudio();
@@ -326,6 +346,7 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
 
     this.currentAudio = new Audio(src);
     this.currentAudio.preload = 'metadata';
+    this.currentAudio.playbackRate = 1.0; // Ensure normal playback speed
     this.isPlaying = false;
     this.currentTime = 0;
 
@@ -338,6 +359,11 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
 
     this.currentAudio.addEventListener('loadedmetadata', () => {
       const metaDur = Number(this.currentAudio?.duration || 0);
+      console.log('🔊 Audio metadata loaded:', {
+        duration: metaDur,
+        playbackRate: this.currentAudio?.playbackRate,
+        src: src?.substring(0, 50)
+      });
       if ((!this.duration || this.duration <= 0) && isFinite(metaDur) && metaDur > 0) {
         this.duration = metaDur;
       }

@@ -1,15 +1,12 @@
 <!-- Simple App Header (same look as Home) -->
 <ion-header class="app-header">
   <ion-toolbar>
-    <ion-title class="app-title">ALALA</ion-title>
+    <!-- ALALA title on the left -->
+    <ion-buttons slot="start">
+      <ion-title class="app-title">ALALA</ion-title>
+    </ion-buttons>
 
     <ion-buttons slot="end">
-      <!-- Patient Mode Toggle -->
-      <ion-button class="mode-toggle" (click)="togglePatientMode()">
-        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
-        <span>{{ isPatientMode ? 'Patient' : 'Standard' }}</span>
-      </ion-button>
-
       <!-- Debug Button (temporary) -->
       <ion-button fill="clear" (click)="forceRefresh()" class="icon-btn">
         <ion-icon name="refresh-outline"></ion-icon>
@@ -54,7 +51,7 @@
           <ion-label>Custom</ion-label>
         </ion-segment-button>
         <ion-segment-button value="all">
-          <ion-label>All Time</ion-label>
+          <ion-label>All</ion-label>
         </ion-segment-button>
       </ion-segment>
     </div>
@@ -72,51 +69,214 @@
       <div class="date-range-dropdown" (click)="toggleDateRangePicker()">
         <div class="dropdown-content">
           <ion-icon name="calendar-outline" class="calendar-icon"></ion-icon>
-          <span class="date-range-text">{{ getDateRangeText() }}</span>
+          <span class="date-range-text">{{ dateRangeText }}</span>
           <ion-icon name="chevron-down" class="dropdown-arrow"></ion-icon>
         </div>
       </div>
 
-      <!-- Date Range Picker Popup -->
-      <div class="date-range-popup" *ngIf="isDateRangePickerOpen">
-        <div class="popup-header">
-          <h4>Select Date Range</h4>
-          <ion-button fill="clear" size="small" (click)="closeDateRangePicker()">
+      <!-- iOS-Style Wheel Date Picker -->
+      <div class="ios-date-picker" *ngIf="isDateRangePickerOpen">
+        <div class="picker-header">
+          <div class="header-content">
+            <h3>Select Date Range</h3>
+          </div>
+          <ion-button fill="clear" size="small" class="close-btn" (click)="closeDateRangePicker()">
             <ion-icon name="close"></ion-icon>
           </ion-button>
         </div>
         
-        <div class="calendars-container">
-          <div class="calendar-section">
-            <div class="calendar-header">
-              <ion-icon name="calendar-outline"></ion-icon>
-              <span>Start Date</span>
+        <div class="picker-content">
+          <!-- Start Date Section -->
+          <div class="date-section">
+            <div class="section-header">
+              <div class="section-icon start-icon">
+                <ion-icon name="play-circle"></ion-icon>
+              </div>
+              <div class="section-title">
+                <h4>Start Date</h4>
+              </div>
             </div>
-            <ion-datetime 
-              [(ngModel)]="customStartDate" 
-              presentation="date"
-              (ionChange)="onCustomDateChange()"
-              class="calendar-datetime">
-            </ion-datetime>
+            
+            <div class="wheel-container">
+              <div class="wheel-column month-wheel">
+                <div class="wheel-label">MONTH</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate months for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="startMonth === month.value"
+                       (click)="selectStartMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="startMonth === month.value"
+                       (click)="selectStartMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="startMonth === month.value"
+                       (click)="selectStartMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="wheel-column day-wheel">
+                <div class="wheel-label">DAY</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate days for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(startMonth, startYear); let i = index"
+                       [class.selected]="startDay == day.toString()"
+                       (click)="selectStartDay(day)">
+                    {{day}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(startMonth, startYear); let i = index"
+                       [class.selected]="startDay == day.toString()"
+                       (click)="selectStartDay(day)">
+                    {{day}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(startMonth, startYear); let i = index"
+                       [class.selected]="startDay == day.toString()"
+                       (click)="selectStartDay(day)">
+                    {{day}}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="wheel-column year-wheel">
+                <div class="wheel-label">YEAR</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate years for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="startYear == year.toString()"
+                       (click)="selectStartYear(year)">
+                    {{year}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="startYear == year.toString()"
+                       (click)="selectStartYear(year)">
+                    {{year}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="startYear == year.toString()"
+                       (click)="selectStartYear(year)">
+                    {{year}}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
           
-          <div class="calendar-section">
-            <div class="calendar-header">
-              <ion-icon name="calendar-outline"></ion-icon>
-              <span>End Date</span>
+          <!-- Separator -->
+          <div class="date-separator">
+            <ion-icon name="arrow-forward"></ion-icon>
+          </div>
+          
+          <!-- End Date Section -->
+          <div class="date-section">
+            <div class="section-header">
+              <div class="section-icon end-icon">
+                <ion-icon name="stop-circle"></ion-icon>
+              </div>
+              <div class="section-title">
+                <h4>End Date</h4>
+              </div>
             </div>
-            <ion-datetime 
-              [(ngModel)]="customEndDate" 
-              presentation="date"
-              (ionChange)="onCustomDateChange()"
-              class="calendar-datetime">
-            </ion-datetime>
+            
+            <div class="wheel-container">
+              <div class="wheel-column month-wheel">
+                <div class="wheel-label">MONTH</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate months for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="endMonth === month.value"
+                       (click)="selectEndMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="endMonth === month.value"
+                       (click)="selectEndMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let month of monthOptions; let i = index"
+                       [class.selected]="endMonth === month.value"
+                       (click)="selectEndMonth(month.value)">
+                    {{month.name}}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="wheel-column day-wheel">
+                <div class="wheel-label">DAY</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate days for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(endMonth, endYear); let i = index"
+                       [class.selected]="endDay == day.toString()"
+                       (click)="selectEndDay(day)">
+                    {{day}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(endMonth, endYear); let i = index"
+                       [class.selected]="endDay == day.toString()"
+                       (click)="selectEndDay(day)">
+                    {{day}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let day of getDaysInMonth(endMonth, endYear); let i = index"
+                       [class.selected]="endDay == day.toString()"
+                       (click)="selectEndDay(day)">
+                    {{day}}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="wheel-column year-wheel">
+                <div class="wheel-label">YEAR</div>
+                <div class="wheel-scroll">
+                  <!-- Duplicate years for infinite loop -->
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="endYear == year.toString()"
+                       (click)="selectEndYear(year)">
+                    {{year}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="endYear == year.toString()"
+                       (click)="selectEndYear(year)">
+                    {{year}}
+                  </div>
+                  <div class="wheel-item" 
+                       *ngFor="let year of availableYears; let i = index"
+                       [class.selected]="endYear == year.toString()"
+                       (click)="selectEndYear(year)">
+                    {{year}}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         
-        <div class="popup-actions">
-          <ion-button fill="outline" (click)="closeDateRangePicker()">Cancel</ion-button>
-          <ion-button fill="solid" (click)="applyDateRange()">Apply</ion-button>
+        <div class="picker-actions">
+          <ion-button fill="outline" class="cancel-btn" (click)="closeDateRangePicker()">
+            Cancel
+          </ion-button>
+          <ion-button class="apply-btn" (click)="applyDateRange()">
+            Apply Range
+          </ion-button>
         </div>
       </div>
     </div>
@@ -193,14 +353,16 @@
         <div class="category-performance-button-container">
           <div class="category-performance-card" routerLink="/category-performance">
             <div class="card-glow"></div>
-            <div class="category-performance-icon">
-              <ion-icon name="analytics-outline"></ion-icon>
-            </div>
-           
-            <p>Performance by Category</p>
-            <div class="play-button">
-              <ion-icon name="analytics"></ion-icon>
-              View
+            <div class="card-content">
+              <div class="category-performance-icon">
+                <ion-icon name="analytics-outline"></ion-icon>
+              </div>
+              <h3>Performance by Category</h3>
+              <p>View detailed analytics and insights</p>
+              <div class="play-button">
+                <ion-icon name="analytics"></ion-icon>
+                View Details
+              </div>
             </div>
           </div>
         </div>
@@ -218,14 +380,16 @@
         <div class="recent-sessions-button-container">
           <div class="recent-sessions-card" routerLink="/recent-sessions">
             <div class="card-glow"></div>
-            <div class="recent-sessions-icon">
-              <ion-icon name="calendar-outline"></ion-icon>
-            </div>
-         
-            <p>Session History</p>
-            <div class="play-button">
-              <ion-icon name="time"></ion-icon>
-              View
+            <div class="card-content">
+              <div class="recent-sessions-icon">
+                <ion-icon name="calendar-outline"></ion-icon>
+              </div>
+              <h3>Session History</h3>
+              <p>Review your recent activity</p>
+              <div class="play-button">
+                <ion-icon name="time"></ion-icon>
+                View History
+              </div>
             </div>
           </div>
         </div>
@@ -234,26 +398,56 @@
   </div>
 </ion-content>
 
-<!-- Bottom Tab Footer -->
-<div class="tab-footer">
-  <div class="tab-nav">
-    <!-- Flashcards -->
-    <div class="tab-item" routerLink="/people" aria-label="People">
-      <ion-icon name="albums-outline"></ion-icon>
-      <span>People</span>
-    </div>
-
-    <!-- Center Home Button -->
-    <div class="tab-item center-home" routerLink="/home" aria-label="Home">
-      <div class="home-circle">
+<!-- Caregiver Bottom Navigation -->
+<div class="caregiver-bottom-nav" *ngIf="!isPatientMode">
+  <div class="nav-container">
+    
+    <div class="nav-item" routerLink="/home">
+      <div class="nav-icon home-icon">
         <ion-icon name="home"></ion-icon>
       </div>
+      <span class="nav-label">Home</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/video-memories">
+      <div class="nav-icon">
+        <ion-icon name="videocam-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Videos</span>
+    </div>
+    
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+    
+    <div class="nav-item active" routerLink="/progress">
+      <div class="nav-icon progress-icon">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Progress</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/profile">
+      <div class="nav-icon">
+        <ion-icon name="person-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Profile</span>
     </div>
 
-    <!-- Progress (active here) -->
-    <div class="tab-item active" routerLink="/progress" aria-label="Progress">
-      <ion-icon name="analytics-outline"></ion-icon>
-      <span>Progress</span>
+  </div>
+</div>
+
+<!-- Patient Mode Bottom Navigation -->
+<div class="patient-bottom-nav" *ngIf="isPatientMode">
+  <div class="nav-container">
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
     </div>
   </div>
 </div>

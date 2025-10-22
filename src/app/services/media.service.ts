@@ -46,11 +46,31 @@ export class MediaService {
     return;                                     // resolves when recording has started
   }
 
-  // Web
-  const constraints: MediaStreamConstraints = {
-    audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 44100 },
+  // Web - Enhanced audio constraints for better echo cancellation
+  const constraints: any = {
+    audio: { 
+      echoCancellation: { exact: true }, // Force echo cancellation
+      noiseSuppression: { exact: true }, // Force noise suppression
+      autoGainControl: { exact: true }, // Force auto gain control
+      sampleRate: { ideal: 44100 }, // Use standard sample rate to avoid timing issues
+      channelCount: { exact: 1 }, // Force mono to reduce echo
+      // Google-specific constraints
+      googEchoCancellation: true, // Google-specific echo cancellation
+      googAutoGainControl: true, // Google-specific auto gain
+      googNoiseSuppression: true, // Google-specific noise suppression
+      googHighpassFilter: true, // Google-specific high-pass filter
+      googTypingNoiseDetection: true, // Google-specific typing noise detection
+      googAudioMirroring: false // Disable audio mirroring
+    },
   };
+  
+  console.log('🎤 Requesting audio stream with enhanced echo cancellation...');
   this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+  
+  // Log the actual constraints that were applied
+  const audioTrack = this.stream.getAudioTracks()[0];
+  const settings = audioTrack.getSettings();
+  console.log('🎤 Actual audio settings:', settings);
 
   const candidates = [
     'audio/webm;codecs=opus',
@@ -61,7 +81,10 @@ export class MediaService {
   const supported = candidates.find((c) => (window as any).MediaRecorder?.isTypeSupported?.(c));
   this.webMime = supported ?? 'audio/webm';
 
-  this.mediaRecorder = new MediaRecorder(this.stream, { mimeType: this.webMime });
+  this.mediaRecorder = new MediaRecorder(this.stream, { 
+    mimeType: this.webMime,
+    audioBitsPerSecond: 128000 // Standard bitrate to avoid artifacts
+  });
   this.audioChunks = [];
 
   // Resolve only when the recorder actually starts

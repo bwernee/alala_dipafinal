@@ -21,6 +21,7 @@ interface UserCategory {
 type BuiltinCat = 'people' | 'objects' | 'places';
 
 interface BuiltinCard {
+  id: string; // Add ID field
   label: string;
   image: string | null;
   audio: string | null;
@@ -103,25 +104,49 @@ export class AddFlashcardPage implements OnInit {
     const qpBuiltin = this.route.snapshot.queryParamMap.get('defaultCategory');
     const qpEditCardId = this.route.snapshot.queryParamMap.get('editCardId') || undefined;
     const qpEditLabel = this.route.snapshot.queryParamMap.get('editLabel') || undefined;
+    const qpEditImage = this.route.snapshot.queryParamMap.get('editImage') || undefined;
+    const qpEditAudio = this.route.snapshot.queryParamMap.get('editAudio') || undefined;
+    const qpEditDuration = this.route.snapshot.queryParamMap.get('editDuration') || undefined;
 
     this.defaultCategoryId = (stateId || qpId || null);
     this.defaultCategoryName = stateName || null;
 
-    // Check if in edit mode
-    if (qpEditCardId) {
-      this.isEditMode = true;
-      this.editCardId = qpEditCardId;
-      this.name = qpEditLabel || '';
-    }
-
+    // Load custom categories first
     this.customCategories = this.getAllCategories();
 
+    // Set category selection BEFORE loading existing data
     if (this.defaultCategoryId && this.customCategories.some(c => c.id === this.defaultCategoryId)) {
       this.activeTarget = 'custom';
       this.selectedCustomCategoryId = this.defaultCategoryId;
+      console.log('🎯 Set to custom category:', this.defaultCategoryId, this.customCategories.find(c => c.id === this.defaultCategoryId)?.name);
     } else if (qpBuiltin && ['people','objects','places'].includes(qpBuiltin)) {
       this.activeTarget = 'builtin';
       this.category = qpBuiltin as BuiltinCat;
+      console.log('🎯 Set to builtin category:', qpBuiltin);
+    }
+
+    // Check if in edit mode AFTER setting category selection
+    if (qpEditCardId || qpEditLabel) {
+      this.isEditMode = true;
+      this.editCardId = qpEditCardId || null;
+      this.name = qpEditLabel || '';
+      
+      // Load existing card data for editing
+      if (qpEditImage || qpEditAudio) {
+        // Direct data loading from query parameters (for builtin cards)
+        this.image = qpEditImage || null;
+        this.audio = qpEditAudio || null;
+        this.audioDuration = qpEditDuration ? Number(qpEditDuration) : 0;
+        console.log('✏️ Edit mode: Loaded data from query params', {
+          name: this.name,
+          hasImage: !!this.image,
+          hasAudio: !!this.audio,
+          duration: this.audioDuration
+        });
+      } else {
+        // Load from storage (for custom cards)
+        this.loadExistingCardData();
+      }
     }
   }
 
@@ -140,6 +165,50 @@ export class AddFlashcardPage implements OnInit {
   }
   public closeModal(result?: any): Promise<void> {
     return this.safeDismiss(result);
+  }
+
+  /* ---------- Load existing card data for editing ---------- */
+  private loadExistingCardData() {
+    if (!this.editCardId) return;
+
+    // Try to load from custom categories first
+    if (this.defaultCategoryId) {
+      const key = this.cardsKeyFor(this.defaultCategoryId);
+      const existingCustom = this.safeGetArray<any>(key);
+      const existingCard = existingCustom.find((card: any) => card.id === this.editCardId);
+      
+      if (existingCard) {
+        this.image = existingCard.src || null;
+        this.audio = existingCard.audio || null;
+        this.audioDuration = existingCard.duration || 0;
+        // Ensure we stay in custom mode
+        this.activeTarget = 'custom';
+        this.selectedCustomCategoryId = this.defaultCategoryId;
+        return;
+      }
+    }
+
+    // Only try builtin categories if we're not in custom mode
+    if (this.activeTarget !== 'custom') {
+      const builtinCategories = ['people', 'objects', 'places'];
+      for (const cat of builtinCategories) {
+        const storageKey = `${cat}Cards` as const;
+        const user = this.firebaseService.getCurrentUser();
+        const uid = user ? user.uid : 'anon';
+        const scopedKey = `${storageKey}_${uid}`;
+        const existing = this.safeGetArray<any>(scopedKey);
+        const existingCard = existing.find((card: any) => card.id === this.editCardId);
+        
+        if (existingCard) {
+          this.image = existingCard.image || null;
+          this.audio = existingCard.audio || null;
+          this.audioDuration = existingCard.duration || 0;
+          this.category = cat as BuiltinCat;
+          this.activeTarget = 'builtin';
+          return;
+        }
+      }
+    }
   }
 
   /* ---------- Storage helpers for custom categories ---------- */
@@ -232,8 +301,11 @@ export class AddFlashcardPage implements OnInit {
 
   /* ---------- Audio: record ---------- */
   async recordAudio() {
+    console.log('🎤 recordAudio called, isRecording:', this.isRecording);
+    
     if (this.isRecording) {
       try {
+        console.log('🛑 Stopping recording...');
         clearInterval(this.recordingInterval);
         const stopAt = Date.now();
         const url = await this.mediaService.stopRecording();
@@ -245,31 +317,53 @@ export class AddFlashcardPage implements OnInit {
 
         const measured = (stopAt - this.recordingStartTime) / 1000;
         await this.updateAccurateDuration(this.audio, measured);
+        console.log('✅ Recording stopped successfully, duration:', measured);
       } catch (e) {
-        console.error(e);
+        console.error('❌ Error stopping recording:', e);
+        this.isRecording = false;
+        this.recordingLimitReached = false;
+        this.recordingTime = '00:00';
       }
       return;
     }
+    
     try {
+      console.log('🎤 Starting recording...');
+      
+      // Stop any currently playing audio to prevent echo
+      if (this.audioPlayer && this.isPlaying) {
+        this.audioPlayer.nativeElement.pause();
+        this.isPlaying = false;
+        console.log('🔇 Stopped playing audio before recording');
+      }
+      
       await this.mediaService.recordAudio();
       this.isRecording = true;
       this.recordingLimitReached = false;
       this.recordingStartTime = Date.now();
+      console.log('✅ Recording started successfully');
+      
       this.recordingInterval = setInterval(() => {
         const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+
+        // Show warning at 1:50 (110 seconds) - only once
+        if (elapsed >= 110 && !this.recordingLimitReached) {
+          this.recordingLimitReached = true;
+          console.warn('Recording approaching 2-minute limit');
+        }
 
         // Auto-stop recording if 2 minutes reached
         if (elapsed >= MAX_RECORDING_TIME) {
           clearInterval(this.recordingInterval);
           this.recordAudio(); // Stop recording
-          alert('Recording limit reached (2 minutes maximum)');
+          // Show alert only when actually stopping due to limit
+          const alert = this.alertCtrl.create({
+            header: 'Recording Complete',
+            message: 'Recording stopped automatically at 2 minutes maximum.',
+            buttons: ['OK']
+          });
+          alert.then(alert => alert.present());
           return;
-        }
-
-        // Show warning at 1:50 (110 seconds)
-        if (elapsed >= 110 && !this.recordingLimitReached) {
-          this.recordingLimitReached = true;
-          console.warn('Recording approaching 2-minute limit');
         }
 
         const mm = Math.floor(elapsed / 60).toString().padStart(2, '0');
@@ -277,7 +371,18 @@ export class AddFlashcardPage implements OnInit {
         this.recordingTime = `${mm}:${ss}`;
       }, 250);
     } catch (e) {
-      console.error(e);
+      console.error('❌ Error starting recording:', e);
+      this.isRecording = false;
+      this.recordingLimitReached = false;
+      this.recordingTime = '00:00';
+      
+      // Show user-friendly error message
+      const alert = await this.alertCtrl.create({
+        header: 'Recording Error',
+        message: 'Unable to start recording. Please check microphone permissions and try again.',
+        buttons: ['OK']
+      });
+      await alert.present();
     }
   }
 
@@ -472,6 +577,8 @@ export class AddFlashcardPage implements OnInit {
         mime.includes('aac')  ? 'aac' : fallbackExt;
 
       const filename = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2)}.${extFromMime}`;
+      
+      // For audio, preserve original quality - don't compress
       const dataToWrite = prefix === 'img' ? await this.shrinkDataUrl(dataUrl) : dataUrl;
       const base64 = this.dataUrlToBase64(dataToWrite);
 
@@ -505,6 +612,7 @@ export class AddFlashcardPage implements OnInit {
           return dataUrl; // last resort
         }
       }
+      // For audio, return original data URL as fallback to preserve quality
       return dataUrl;
     }
   }
@@ -544,6 +652,7 @@ export class AddFlashcardPage implements OnInit {
       const normImage = item.image ? await this.ensurePersistentSrc(item.image, 'img', 'jpg') : null;
       const normAudio = item.audio ? await this.ensurePersistentSrc(item.audio, 'aud', 'm4a') : null;
       out.push({
+        id: item.id || `migrated-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, // Add ID field
         label: item.label,
         image: normImage || null,
         audio: normAudio || null,
@@ -591,208 +700,189 @@ export class AddFlashcardPage implements OnInit {
   /* ---------- Save / Update ---------- */
   async saveFlashcard() {
     if (this.isSaving) return;
-    if (!this.name) {
-      alert('Please enter a name.');
+    
+    console.log('💾 Starting save process...');
+    console.log('💾 Name:', this.name);
+    console.log('💾 Image exists:', !!this.image);
+    console.log('💾 Audio exists:', !!this.audio);
+    console.log('💾 Category:', this.category);
+    console.log('💾 Active target:', this.activeTarget);
+    console.log('💾 Is edit mode:', this.isEditMode);
+    
+    // Validate required fields
+    if (!this.name || this.name.trim().length === 0) {
+      await this.showAlert('Missing Information', 'Please enter a name for the flashcard.');
       return;
     }
+    
     if (!this.isEditMode && !this.image) {
-      alert('Please select a photo.');
+      await this.showAlert('Missing Photo', 'Please select a photo for the flashcard.');
       return;
     }
+    
     if (this.activeTarget === 'custom' && !this.selectedCustomCategoryId) {
-      alert('Please choose one of your categories.');
+      await this.showAlert('Missing Category', 'Please choose one of your categories.');
       return;
     }
 
     this.isSaving = true;
 
     try {
-      // In edit mode, image might not change
-      const imageSrc = this.image ? await this.ensurePersistentSrc(this.image, 'img', 'jpg') : null;
-
-      // Persist audio locally (device filesystem) instead of Firebase Storage
-      let audioSrc: string | null = null;
-      if (this.audio) {
-        try {
-          console.log('Persisting audio...');
-          audioSrc = await this.persistAudioLocally(this.audio);
-          console.log('Audio persisted successfully:', audioSrc ? 'Yes' : 'No');
-        } catch (err) {
-          console.error('Audio persistence failed:', err);
-          // Continue without audio rather than failing the entire save
-        }
+      // Process image
+      let imageSrc: string | null = null;
+      if (this.image) {
+        console.log('💾 Processing image...');
+        imageSrc = await this.ensurePersistentSrc(this.image, 'img', 'jpg');
+        console.log('💾 Image processed successfully');
       }
 
-      // Handle edit mode
-      if (this.isEditMode && this.editCardId) {
-        const updates: any = { label: this.name };
-        if (imageSrc) updates.src = imageSrc;
-        if (audioSrc) updates.audio = audioSrc;
-        if (this.audio) updates.duration = this.audioDuration;
-
-        try {
-          console.log('Updating flashcard in Firebase with audio:', !!audioSrc);
-          await this.firebaseService.updateStructuredFlashcard(this.editCardId, this.category, updates);
-          console.log('Flashcard updated in Firebase');
-        } catch (err) {
-          console.error('Failed to update flashcard in Firebase:', err);
-          console.warn('Failed to update flashcard in Firebase', err);
+      // Process audio
+      let audioSrc: string | null = null;
+      if (this.audio) {
+        console.log('🎵 Processing audio...');
+        if (this.audio.startsWith('data:')) {
+          audioSrc = this.audio;
+        } else {
+          audioSrc = await this.ensurePersistentSrc(this.audio, 'aud', 'm4a');
         }
+        console.log('🎵 Audio processed successfully');
+      }
 
-        // Notify app listeners
-        window.dispatchEvent(new CustomEvent('flashcard-updated', {
-          detail: {
-            cardId: this.editCardId,
-            category: this.category,
-            updates
-          }
-        }));
-      } else {
-        // Create new card
+      // Save to Firebase first (primary storage)
+      const flashcardData: any = {
+        type: 'photo' as const,
+        label: this.name.trim(),
+        src: imageSrc!,
+        audio: audioSrc || null,
+        duration: this.audio ? this.audioDuration : 0,
+        category: this.activeTarget === 'custom' ? 'custom-category' : this.category
+      };
+
+      // Only add categoryId if it exists and is not null
+      if (this.activeTarget === 'custom' && this.selectedCustomCategoryId) {
+        flashcardData.categoryId = this.selectedCustomCategoryId;
+      }
+
+      console.log('💾 Saving to Firebase:', flashcardData);
+      
+      const cardId = await this.firebaseService.createFlashcard(flashcardData);
+      console.log('✅ Flashcard saved to Firebase with ID:', cardId);
+
+      // Save to local storage as backup
+      await this.saveToLocalStorage(imageSrc, audioSrc, cardId);
+
+      // Dispatch event to notify other pages
+      this.dispatchFlashcardEvent(cardId, imageSrc, audioSrc);
+
+      // Show success message
+      await this.showAlert('Success!', 'Flashcard saved successfully!');
+
+      // Navigate back
+      await this.navigateBack();
+
+    } catch (error) {
+      console.error('💾 Save flashcard error:', error);
+      
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      await this.showAlert('Save Failed', `Failed to save flashcard: ${errorMessage}. Please check your internet connection and try again.`);
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  private async showAlert(header: string, message: string): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header,
+      message,
+      buttons: ['OK']
+    });
+    await alert.present();
+  }
+
+  private async saveToLocalStorage(imageSrc: string | null, audioSrc: string | null, cardId: string): Promise<void> {
+    try {
+      const user = this.firebaseService.getCurrentUser();
+      const uid = user ? user.uid : 'anon';
+      
+      if (this.activeTarget === 'builtin') {
+        const storageKey = `${this.category}Cards_${uid}`;
+        const existing = this.safeGetArray<BuiltinCard>(storageKey);
+        
         const newCard: BuiltinCard = {
+          id: cardId, // Add the ID field
           label: this.name,
-          image: imageSrc!,
+          image: imageSrc,
           audio: audioSrc || null,
           duration: this.audio ? this.audioDuration : 0
         };
-
-        if (this.activeTarget === 'builtin') {
-          const storageKey = `${this.category}Cards` as const;
-          // Scope to user
-          const user = this.firebaseService.getCurrentUser();
-          const uid = user ? user.uid : 'anon';
-          const scopedKey = `${storageKey}_${uid}`;
-          let existing = this.safeGetArray<BuiltinCard>(scopedKey);
-          existing = await this.normalizeMedia(existing);
-          existing.push(newCard);
-          this.trySaveWithTrim(scopedKey, existing, 1);
-
-          // Save to Firebase structured userFlashcards
-          try {
-            console.log('Creating flashcard in Firebase with audio:', !!audioSrc);
-            await this.firebaseService.createFlashcard({
-              type: 'photo',
-              label: this.name,
-              src: imageSrc!,
-              audio: audioSrc || null,
-              duration: this.audio ? this.audioDuration : 0,
-              category: this.category
-            } as any);
-            console.log('Flashcard saved to Firebase userFlashcards');
-            
-            // Show success confirmation
-            const alert = await this.alertCtrl.create({
-              header: 'Success!',
-              message: 'Flashcard saved successfully!',
-              buttons: ['OK']
-            });
-            await alert.present();
-          } catch (err) {
-            console.error('Failed to save flashcard to Firebase userFlashcards:', err);
-            console.warn('Failed to save flashcard to Firebase userFlashcards', err);
-            
-            // Show error confirmation
-            const alert = await this.alertCtrl.create({
-              header: 'Error',
-              message: 'Failed to save flashcard. Please try again.',
-              buttons: ['OK']
-            });
-            await alert.present();
-          }
-
-          // Notify app listeners (same-device realtime)
-          window.dispatchEvent(new CustomEvent('flashcard-added', {
-            detail: {
-              kind: 'builtin',
-              category: this.category,
-              card: newCard
-            }
-          }));
-        } else {
-          const targetId = this.selectedCustomCategoryId as string;
-          const key = this.cardsKeyFor(targetId);
-          const now = Date.now();
-          const existingCustom = this.safeGetArray<any>(key);
-
-          const customCard = {
-            id: `${now.toString(36)}_${Math.random().toString(36).slice(2,8)}`,
-            categoryId: targetId,
-            type: 'photo' as const,
-            src: imageSrc,
-            label: this.name,
-            audio: audioSrc || null,
-            duration: this.audio ? this.audioDuration : 0,
-            createdAt: now
-          };
-          existingCustom.push(customCard);
-          this.trySaveWithTrim(key, existingCustom, 1);
-
-          // Save to Firebase structured userFlashcards/custom-category
-          try {
-            console.log('Creating custom flashcard in Firebase with audio:', !!audioSrc);
-            const customCategory = this.customCategories.find(c => c.id === targetId);
-            await this.firebaseService.createFlashcard({
-              type: 'photo',
-              label: this.name,
-              src: imageSrc!,
-              audio: audioSrc || null,
-              duration: this.audio ? this.audioDuration : 0,
-              category: customCategory?.name || 'custom-category',
-              categoryId: targetId
-            } as any);
-            console.log('Custom flashcard saved to Firebase userFlashcards');
-            
-            // Show success confirmation
-            const alert = await this.alertCtrl.create({
-              header: 'Success!',
-              message: 'Custom flashcard saved successfully!',
-              buttons: ['OK']
-            });
-            await alert.present();
-          } catch (err) {
-            console.error('Failed to save custom flashcard to Firebase userFlashcards:', err);
-            console.warn('Failed to save custom flashcard to Firebase userFlashcards', err);
-            
-            // Show error confirmation
-            const alert = await this.alertCtrl.create({
-              header: 'Error',
-              message: 'Failed to save custom flashcard. Please try again.',
-              buttons: ['OK']
-            });
-            await alert.present();
-          }
-
-          // Notify app listeners (same-device realtime)
-          window.dispatchEvent(new CustomEvent('flashcard-added', {
-            detail: {
-              kind: 'custom',
-              customCategoryId: targetId,
-              card: customCard
-            }
-          }));
-        }
+        
+        existing.unshift(newCard);
+        this.trySaveWithTrim(storageKey, existing, 1);
+        console.log('💾 Saved to local storage:', storageKey);
+      } else if (this.selectedCustomCategoryId) {
+        const key = this.cardsKeyFor(this.selectedCustomCategoryId);
+        const existing = this.safeGetArray<any>(key);
+        
+        const customCard = {
+          id: cardId,
+          categoryId: this.selectedCustomCategoryId,
+          type: 'photo' as const,
+          src: imageSrc,
+          label: this.name,
+          audio: audioSrc || null,
+          duration: this.audio ? this.audioDuration : 0,
+          createdAt: Date.now()
+        };
+        
+        existing.unshift(customCard);
+        this.trySaveWithTrim(key, existing, 1);
+        console.log('💾 Saved to custom category local storage:', key);
       }
+    } catch (error) {
+      console.warn('Failed to save to local storage:', error);
+    }
+  }
 
-      // Navigate back to the originating list (People/Objects/Places or Custom Category)
-      try {
-        if (this.activeTarget === 'builtin') {
-          const dest = this.category === 'people' ? '/people' : this.category === 'objects' ? '/objects' : '/places';
-          await this.safeDismiss();
-          this.router.navigate([dest]);
-        } else if (this.selectedCustomCategoryId) {
-          await this.safeDismiss();
-          this.router.navigate(['/category', this.selectedCustomCategoryId]);
-        } else {
-          await this.closeModal();
-        }
-      } catch {
+  private async navigateBack(): Promise<void> {
+    try {
+      if (this.activeTarget === 'builtin') {
+        const dest = this.category === 'people' ? '/people' : 
+                    this.category === 'objects' ? '/objects' : '/places';
+        await this.safeDismiss();
+        this.router.navigate([dest]);
+      } else if (this.selectedCustomCategoryId) {
+        await this.safeDismiss();
+        this.router.navigate(['/category', this.selectedCustomCategoryId]);
+      } else {
         await this.closeModal();
       }
-    } catch (e) {
-      console.error(e);
-      alert('Failed to save. Storage is full — the newest item was kept. Consider deleting a few older flashcards.');
-    } finally {
-      this.isSaving = false;
+    } catch (error) {
+      console.warn('Navigation error:', error);
+      await this.closeModal();
+    }
+  }
+
+  private dispatchFlashcardEvent(cardId: string, imageSrc: string | null, audioSrc: string | null): void {
+    try {
+      const eventData = {
+        kind: this.activeTarget === 'custom' ? 'custom' : 'builtin',
+        category: this.activeTarget === 'custom' ? 'custom-category' : this.category,
+        customCategoryId: this.activeTarget === 'custom' ? this.selectedCustomCategoryId : undefined,
+        card: {
+          id: cardId,
+          label: this.name,
+          image: imageSrc,
+          audio: audioSrc,
+          duration: this.audio ? this.audioDuration : 0,
+          createdAt: Date.now()
+        }
+      };
+
+      console.log('📡 Dispatching flashcard-added event:', eventData);
+      window.dispatchEvent(new CustomEvent('flashcard-added', { detail: eventData }));
+      console.log('📡 Event dispatched successfully');
+    } catch (error) {
+      console.warn('Failed to dispatch flashcard event:', error);
     }
   }
 }

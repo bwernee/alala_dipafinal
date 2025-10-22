@@ -1,188 +1,201 @@
 <ion-header>
-  <ion-toolbar class="senior-header">
+  <ion-toolbar class="lavender-header">
     <ion-buttons slot="start">
       <ion-button (click)="closeModal()" fill="clear" aria-label="Back">
         <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title class="header-title">Add Flashcard</ion-title>
+    <ion-title class="lavender-title">{{ isEditMode ? 'Edit Flashcard' : 'Add Flashcard' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button 
+        (click)="saveFlashcard()" 
+        [disabled]="isSaving || !name || (!isEditMode && !image) || (activeTarget==='custom' && !selectedCustomCategoryId)"
+        fill="clear"
+        class="save-btn">
+        <ion-icon name="checkmark-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="add-flashcard-page" [scrollY]="true">
-  <div class="form-wrapper">
-
-    <!-- Built-in category indicator (no dropdown; inferred from where Add was clicked) -->
-    <div class="section" *ngIf="activeTarget === 'builtin'">
-   
-      <div class="hint">Saving to: <strong>{{ category | titlecase }}</strong></div>
-    </div>
-
-    <!-- Custom categories strip (sticky style, fixed position within page) -->
-    <div class="section" *ngIf="activeTarget === 'custom'">
-      <div class="section-title">Your Categories</div>
-
-      <div class="custom-strip" [class.empty]="customCategories.length === 0">
-        <ng-container *ngIf="customCategories.length > 0; else noCustom">
-          <button
-            class="cat-chip"
-            *ngFor="let c of customCategories"
-            [class.selected]="selectedCustomCategoryId === c.id"
-            (click)="selectCustomCategory(c.id)"
-            title="{{ c.name }}">
-            <span class="chip-emoji">{{ c.emoji || '🗂️' }}</span>
-            <span class="chip-name">{{ c.name }}</span>
-          </button>
-        </ng-container>
-        <ng-template #noCustom>
-          <div class="no-custom-hint">
-            No custom categories yet. Create one on the Home page, then come back here to save into it.
-          </div>
-        </ng-template>
-      </div>
-    </div>
-
-    <!-- Name -->
-    <ion-item>
-      <ion-label position="floating">Name</ion-label>
-      <ion-input [(ngModel)]="name" required></ion-input>
-    </ion-item>
-
-    <!-- Photo -->
-    <div class="section">
-      <div class="section-title">Photo</div>
-
-      <div class="image-frame">
-        <ng-container *ngIf="image; else placeholder">
-          <img [src]="image" alt="Preview" />
-        </ng-container>
-        <ng-template #placeholder>
-          <div class="image-placeholder">
-            <ion-icon name="image-outline"></ion-icon>
-            <span>No photo yet</span>
-          </div>
-        </ng-template>
-      </div>
-
-      <ion-grid class="btn-row">
-        <ion-row>
-          <ion-col size="6">
-            <ion-button expand="block" color="primary" (click)="takePhoto()">
-              <ion-icon slot="start" name="camera"></ion-icon>
-              Take Photo
-            </ion-button>
-          </ion-col>
-          <ion-col size="6">
-            <ion-button expand="block" color="tertiary" (click)="selectImage()">
-              <ion-icon slot="start" name="image"></ion-icon>
-              Choose Photo
-            </ion-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    </div>
-
-    <!-- Voice (optional) -->
-    <div class="section">
-      <div class="section-title">Voice (optional)</div>
-
-      <div class="record-area">
-        <button
-          class="record-btn"
-          [class.recording]="isRecording"
-          (click)="recordAudio()"
-          aria-label="Record or Stop">
-          <ion-icon [name]="isRecording ? 'stop' : 'mic'"></ion-icon>
-          <div class="record-label">{{ isRecording ? 'Stop' : 'Record' }}</div>
-        </button>
-
-        <div class="record-timer" *ngIf="isRecording" [class.limit-warning]="recordingLimitReached">
-          <span class="dot" [class.warning]="recordingLimitReached"></span>
-          <span class="time" [class.warning]="recordingLimitReached">{{ recordingTime }}</span>
+<ion-content class="lavender-content" [scrollY]="true">
+  <div class="lavender-form">
+    
+    <!-- Category Badge -->
+    <div class="category-badge" *ngIf="activeTarget === 'builtin'">
+      <div class="badge-content">
+        <div class="badge-icon">
+          <ion-icon name="folder-outline"></ion-icon>
+        </div>
+        <div class="badge-text">
+          <span class="badge-label">Category</span>
+          <span class="badge-value">{{ category | titlecase }}</span>
         </div>
       </div>
+    </div>
 
-      <div *ngIf="isRecording && recordingLimitReached" class="limit-warning-text">
-        ⚠️ Recording limit approaching (2 minutes max)
-      </div>
-
-      <ion-grid class="btn-row" *ngIf="!isRecording">
-        <ion-row>
-          <ion-col size="12">
-            <ion-button expand="block" color="dark" (click)="selectAudio()">
-              <ion-icon slot="start" name="musical-notes"></ion-icon>
-              Upload Audio (MP3 / M4A)
-            </ion-button>
-            <div class="audio-hint">Supports MP3 and M4A voice clips.</div>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-
-      <div *ngIf="audio && !isRecording" class="audio-player">
-        <div class="player-header">
-          <ion-icon name="headset" color="primary"></ion-icon>
-          <span>Preview</span>
-
-          <div class="header-actions">
-            <ion-button size="small" color="warning" (click)="startNewRecording()">
-              <ion-icon name="refresh" slot="start"></ion-icon>
-              Re-record
-            </ion-button>
-            <ion-button size="small" color="danger" (click)="removeAudio()">
-              <ion-icon name="trash" slot="start"></ion-icon>
-              Delete
-            </ion-button>
-          </div>
+    <!-- Custom Categories -->
+    <div class="custom-categories-lavender" *ngIf="activeTarget === 'custom'">
+      <div class="categories-title">Choose Category</div>
+      <div class="categories-grid">
+        <div 
+          *ngFor="let c of customCategories"
+          [class.selected]="selectedCustomCategoryId === c.id"
+          (click)="selectCustomCategory(c.id)"
+          class="category-card">
+          <div class="card-icon">{{ c.emoji || '📁' }}</div>
+          <div class="card-name">{{ c.name }}</div>
         </div>
+      </div>
+    </div>
 
-        <div class="player-controls">
-          <ion-button shape="round" size="large" fill="solid" color="light" (click)="togglePlayback()">
-            <ion-icon [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
-          </ion-button>
+    <!-- Name Input Card -->
+    <div class="input-card">
+      <div class="card-header">
+        <ion-icon name="person-outline"></ion-icon>
+        <span>Name</span>
+      </div>
+      <ion-item class="lavender-item">
+        <ion-input [(ngModel)]="name" placeholder="Enter name..." required></ion-input>
+      </ion-item>
+    </div>
 
-          <div class="progress-container">
-            <div class="slider-seeker-row">
-              <ion-range
-                min="0"
-                [max]="audioDuration"
-                [value]="currentTime"
-                (ionChange)="seekAudio($event)"
-                step="0.01"
-                color="primary"
-                class="audio-slider">
-              </ion-range>
-              <div class="time-display">
-                <span>{{ formatTime(currentTime) }}</span>
-                <span>{{ formatTime(audioDuration) }}</span>
+    <!-- Photo Card -->
+    <div class="photo-card">
+      <div class="card-header">
+        <ion-icon name="camera-outline"></ion-icon>
+        <span>Photo</span>
+      </div>
+      
+      <div class="photo-container-lavender">
+        <div class="photo-frame-lavender" (click)="image ? null : takePhoto()">
+          <ng-container *ngIf="image; else photoPlaceholderLavender">
+            <img [src]="image" alt="Preview" class="photo-preview-lavender" />
+            <div class="photo-overlay-lavender">
+              <div class="overlay-actions">
+                <ion-button fill="clear" size="small" (click)="takePhoto()" class="overlay-btn">
+                  <ion-icon name="camera-outline"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" (click)="selectImage()" class="overlay-btn">
+                  <ion-icon name="image-outline"></ion-icon>
+                </ion-button>
               </div>
             </div>
-          </div>
+          </ng-container>
+          <ng-template #photoPlaceholderLavender>
+            <div class="photo-placeholder-lavender">
+              <div class="placeholder-icon">
+                <ion-icon name="camera-outline"></ion-icon>
+              </div>
+              <div class="placeholder-text">
+                <span class="main-text">Tap to add photo</span>
+                <span class="sub-text">Camera or Gallery</span>
+              </div>
+            </div>
+          </ng-template>
         </div>
-
-        <audio
-          #audioPlayer
-          [src]="audio"
-          preload="metadata"
-          (loadedmetadata)="onAudioLoaded()"
-          (timeupdate)="onTimeUpdate()"
-          (ended)="onAudioEnded()"
-          (pause)="onAudioPause()"
-          (play)="onAudioPlay()"
-          style="display: none;">
-        </audio>
+      </div>
+      
+      <div class="photo-actions-lavender">
+        <ion-button expand="block" fill="outline" (click)="takePhoto()" class="action-btn camera-btn">
+          <ion-icon slot="start" name="camera"></ion-icon>
+          Camera
+        </ion-button>
+        <ion-button expand="block" fill="outline" (click)="selectImage()" class="action-btn gallery-btn">
+          <ion-icon slot="start" name="image"></ion-icon>
+          Gallery
+        </ion-button>
       </div>
     </div>
 
-    <!-- Save / Update -->
-    <ion-button
-      expand="block"
-      color="success"
-      class="save-button"
-      (click)="saveFlashcard()"
-      [disabled]="isSaving || !name || (!isEditMode && !image) || (activeTarget==='custom' && !selectedCustomCategoryId)">
-      <ion-icon slot="start" name="save"></ion-icon>
-      {{ isSaving ? (isEditMode ? 'Updating…' : 'Saving…') : (isEditMode ? 'Update Flashcard' : 'Save Flashcard') }}
-    </ion-button>
+    <!-- Audio Card -->
+    <div class="audio-card">
+      <div class="card-header">
+        <ion-icon name="mic-outline"></ion-icon>
+        <span>Voice Recording</span>
+      </div>
+      
+      <div class="audio-controls-lavender">
+        <ion-button 
+          class="record-button-lavender"
+          [class.recording]="isRecording"
+          (click)="recordAudio()"
+          fill="outline">
+          <ion-icon [name]="isRecording ? 'stop' : 'mic'"></ion-icon>
+          {{ isRecording ? 'Stop Recording' : 'Start Recording' }}
+        </ion-button>
+        
+        <ion-button 
+          fill="outline" 
+          (click)="selectAudio()"
+          *ngIf="!isRecording"
+          class="upload-btn">
+          <ion-icon name="musical-notes"></ion-icon>
+          Upload Audio
+        </ion-button>
+      </div>
+
+      <div class="recording-status" *ngIf="isRecording">
+        <div class="recording-indicator">
+          <div class="pulse-dot"></div>
+          <span class="recording-text">Recording...</span>
+        </div>
+        <div class="timer-display">
+          <ion-icon name="time-outline"></ion-icon>
+          <span class="timer-text">{{ recordingTime }}</span>
+        </div>
+      </div>
+
+      <!-- Audio Player -->
+      <div class="audio-player-lavender" *ngIf="audio && !isRecording">
+        <div class="player-header-lavender">
+          <div class="player-info">
+            <ion-icon name="headset-outline"></ion-icon>
+            <span>Audio Preview</span>
+          </div>
+          <ion-button fill="clear" size="small" (click)="removeAudio()" class="delete-btn">
+            <ion-icon name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+        
+        <div class="player-controls-lavender">
+          <ion-button 
+            fill="clear" 
+            (click)="togglePlayback()"
+            class="play-btn">
+            <ion-icon [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
+          </ion-button>
+          <div class="audio-progress">
+            <div class="time-info">
+              <span>{{ formatTime(currentTime) }}</span>
+              <span>{{ formatTime(audioDuration) }}</span>
+            </div>
+            <ion-range
+              min="0"
+              [max]="audioDuration"
+              [value]="currentTime"
+              (ionChange)="seekAudio($event)"
+              step="0.01"
+              color="primary"
+              class="audio-range-lavender">
+            </ion-range>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden audio element -->
+    <audio
+      #audioPlayer
+      [src]="audio"
+      preload="metadata"
+      (loadedmetadata)="onAudioLoaded()"
+      (timeupdate)="onTimeUpdate()"
+      (ended)="onAudioEnded()"
+      (pause)="onAudioPause()"
+      (play)="onAudioPlay()"
+      style="display: none;">
+    </audio>
 
   </div>
 </ion-content>

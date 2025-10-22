@@ -17,9 +17,10 @@
   --ion-background-color: transparent;
   background: linear-gradient(135deg, #faf5ff 0%, #f3ecff 50%, #f9f2ff 100%);
   font-family: 'Nunito', sans-serif;
-  min-height: 100%;
+  min-height: 100vh;
+  max-height: 100vh;
   padding: 10px 10px 140px;
-  overflow: auto;
+  overflow: hidden;
   position: relative;
 
   &::before {
@@ -71,7 +72,7 @@
 .empty-message { margin: 6px 0 18px; color: #4b5563; }
 
 /* ===== Fixed Grid Layout ===== */
-.people-grid {
+.places-grid {
   display: grid;
   grid-template-areas:
     "name"
@@ -116,6 +117,11 @@
   border-radius: 24px; overflow: hidden;
   box-shadow: 0 16px 48px rgba(0,0,0,.22);
   border: 3px solid rgba(255,255,255,.4);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.image-container:hover {
+  transform: scale(1.02);
 }
 .image-container::before {
   content:''; position:absolute; inset:0;
@@ -124,7 +130,7 @@
 }
 .image-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Delete “×” overlay */
+/* Delete "×" overlay */
 .delete-chip {
   position: absolute;
   top: 8px; right: 10px;
@@ -154,7 +160,7 @@
 
 /* ===== Bigger play button ===== */
 .play-btn.big-round {
-  width: 192px; height: 192px; border-radius: 100%;
+  width: 92px; height: 92px; border-radius: 50%;
   --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --color: #fff;
   box-shadow: 0 18px 48px rgba(102,126,234,.45), 0 6px 16px rgba(0,0,0,.18);
@@ -242,55 +248,6 @@
 
 /* Animations removed */
 
-/* ===== Force BACK + ADD icons to white ===== */
-
-/* Ion back button (framework default) */
-ion-back-button,
-ion-back-button::part(icon) {
-  --color: #fff !important;
-  color: #fff !important;
-  fill: #fff !important;
-  stroke: #fff !important;
-}
-
-/* Any custom back button using .icon-btn or similar */
-.icon-btn.back-btn,
-.icon-btn.back-btn ion-icon,
-.back-icon,
-.back-icon ion-icon {
-  --color: #fff !important;
-  color: #fff !important;
-  fill: #fff !important;
-  stroke: #fff !important;
-}
-
-/* Add (plus) button in headers or inline */
-.icon-btn.add-btn,
-.icon-btn.add-btn ion-icon,
-.add-inline,
-.add-inline ion-icon,
-.add-icon,
-.add-icon ion-icon {
-  --color: #fff !important;
-  color: #fff !important;
-  fill: #fff !important;
-  stroke: #fff !important;
-}
-
-/* Keep hover + active states white */
-ion-back-button:hover,
-ion-back-button:active,
-.add-inline:hover ion-icon,
-.add-inline:active ion-icon,
-.icon-btn.back-btn:hover ion-icon,
-.icon-btn.back-btn:active ion-icon,
-.icon-btn.add-btn:hover ion-icon,
-.icon-btn.add-btn:active ion-icon {
-  color: #fff !important;
-  fill: #fff !important;
-  stroke: #fff !important;
-}
-
 /* ===== Force BACK + SETTINGS icons white ===== */
 
 /* Built-in back button */
@@ -302,6 +259,96 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Custom back button with .icon-btn */
 .icon-btn.back-btn,
 .icon-btn.back-btn ion-icon {
@@ -311,6 +358,96 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Settings button */
 .icon-btn.settings-btn,
 .icon-btn.settings-btn ion-icon {
@@ -318,6 +455,96 @@ ion-back-button::part(icon) {
   color: #fff !important;
   fill: #fff !important;
   stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
 }
 
 /* Keep them white when hovered/pressed */
@@ -332,3 +559,493 @@ ion-back-button:active,
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* ===== Force BACK + SETTINGS icons white ===== */
+
+/* Built-in back button */
+ion-back-button,
+ion-back-button::part(icon) {
+  --color: #fff !important;
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Custom back button with .icon-btn */
+.icon-btn.back-btn,
+.icon-btn.back-btn ion-icon {
+  --color: #fff !important;
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Settings button */
+.icon-btn.settings-btn,
+.icon-btn.settings-btn ion-icon {
+  --color: #fff !important;
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Keep them white when hovered/pressed */
+ion-back-button:hover,
+ion-back-button:active,
+.icon-btn.back-btn:hover ion-icon,
+.icon-btn.back-btn:active ion-icon,
+.icon-btn.settings-btn:hover ion-icon,
+.icon-btn.settings-btn:active ion-icon {
+  color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player ===== */
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 16px 0;
+
+  .small-play-btn {
+    --background: transparent;
+    --color: #a855f7;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    margin-bottom: 12px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: #a855f7;
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+    
+    .audio-slider {
+      --bar-background: rgba(255,255,255,0.35);
+      --bar-background-active: linear-gradient(90deg, #a855f7, #7c3aed);
+      --knob-background: #ffffff;
+      --knob-size: 26px;
+      --bar-height: 10px;
+      --bar-border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.12);
+      width: 100%;
+    }
+    
+    .time-display {
+      text-align: center; 
+      color: #4a5568; 
+      font-size: 16px; 
+      font-weight: 800; 
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}

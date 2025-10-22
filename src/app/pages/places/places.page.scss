@@ -116,6 +116,11 @@
   border-radius: 24px; overflow: hidden;
   box-shadow: 0 16px 48px rgba(0,0,0,.22);
   border: 3px solid rgba(255,255,255,.4);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.image-container:hover {
+  transform: scale(1.02);
 }
 .image-container::before {
   content:''; position:absolute; inset:0;
@@ -253,6 +258,90 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Custom back button with .icon-btn */
 .icon-btn.back-btn,
 .icon-btn.back-btn ion-icon {
@@ -262,6 +351,90 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Settings button */
 .icon-btn.settings-btn,
 .icon-btn.settings-btn ion-icon {
@@ -269,6 +442,90 @@ ion-back-button::part(icon) {
   color: #fff !important;
   fill: #fff !important;
   stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
 }
 
 /* Keep them white when hovered/pressed */
@@ -281,6 +538,90 @@ ion-back-button:active,
   color: #fff !important;
   fill: #fff !important;
   stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
 }
 
 /* ===== Force BACK + SETTINGS icons white ===== */
@@ -294,6 +635,90 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Custom back button with .icon-btn */
 .icon-btn.back-btn,
 .icon-btn.back-btn ion-icon {
@@ -303,6 +728,90 @@ ion-back-button::part(icon) {
   stroke: #fff !important;
 }
 
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
+}
+
 /* Settings button */
 .icon-btn.settings-btn,
 .icon-btn.settings-btn ion-icon {
@@ -310,6 +819,90 @@ ion-back-button::part(icon) {
   color: #fff !important;
   fill: #fff !important;
   stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
 }
 
 /* Keep them white when hovered/pressed */
@@ -322,4 +915,88 @@ ion-back-button:active,
   color: #fff !important;
   fill: #fff !important;
   stroke: #fff !important;
+}
+
+/* ===== Image Modal ===== */
+.image-modal-content {
+  --background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.full-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.full-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===== Audio Player (copied from add-flashcard) ===== */
+.audio-player {
+  background: #fdfdff;
+  border: 1px solid #eef1f7;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+
+  .player-header {
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    border-bottom: 1px solid #eef1f7; 
+    padding-bottom: 8px; 
+    margin-bottom: 8px;
+    
+    span { 
+      font-weight: 800; 
+      color: #2b3448; 
+      flex: 1; 
+    }
+  }
+
+  .player-controls {
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+
+    ion-button { 
+      width: 54px; 
+      height: 54px; 
+      --border-radius: 50%; 
+    }
+
+    .progress-container { 
+      flex: 1; 
+    }
+    
+    .time-display { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 800; 
+      color: #4a5568; 
+    }
+  }
+}
+
+.no-audio-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: #6b7280;
+  font-style: italic;
 }

@@ -98,6 +98,69 @@ export class MemoryCategoriesPage implements OnInit, OnDestroy {
     await alert.present();
   }
 
+  async onEditCategory(cat: UserCategory, ev?: Event) {
+    // prevent the card click from navigating
+    ev?.stopPropagation();
+    ev?.preventDefault();
+
+    const alert = await this.alertCtrl.create({
+      header: 'Edit Category',
+      message: 'Update your category name and description.',
+      inputs: [
+        { 
+          name: 'name', 
+          type: 'text', 
+          placeholder: 'Category name (required)',
+          value: cat.name
+        },
+        { 
+          name: 'description', 
+          type: 'text', 
+          placeholder: 'Description (optional)',
+          value: cat.description || ''
+        },
+      ],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Save',
+          handler: (data) => {
+            const name = (data?.name || '').trim();
+            const description = (data?.description || '').trim();
+
+            if (!name) {
+              this.presentToast('Please enter a category name.', 'warning');
+              return false;
+            }
+            if (name !== cat.name && this.userCategories.some(c => c.id !== cat.id && c.name.toLowerCase() === name.toLowerCase())) {
+              this.presentToast('Category name already exists.', 'warning');
+              return false;
+            }
+
+            // Update the category
+            const categoryIndex = this.userCategories.findIndex(c => c.id === cat.id);
+            if (categoryIndex >= 0) {
+              this.userCategories[categoryIndex] = {
+                ...this.userCategories[categoryIndex],
+                name,
+                description: description || undefined
+              };
+              this.saveCategories();
+
+              // Let other pages react live
+              window.dispatchEvent(new CustomEvent('categories-updated', { detail: this.userCategories }));
+
+              this.presentToast('Category updated successfully!', 'success');
+            }
+
+            return true;
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   async onRemoveCategory(cat: UserCategory, ev?: Event) {
     // prevent the card click from navigating
     ev?.stopPropagation();
@@ -105,7 +168,7 @@ export class MemoryCategoriesPage implements OnInit, OnDestroy {
 
     const alert = await this.alertCtrl.create({
       header: 'Remove Category',
-      message: `Remove "${cat.name}"? This will delete the category and all its flashcards.`,
+      message: `Remove "${cat.name}"? This will s the category and all its flashcards.`,
       buttons: [
         { text: 'Cancel', role: 'cancel' },
         {

@@ -52,8 +52,33 @@
     <div *ngIf="currentCard" class="people-grid" aria-live="polite">
       <!-- Name -->
       <div class="area area-name">
-        <div class="name-tag" [title]="currentCard.label || 'Untitled'">
-          {{ currentCard.label || 'Untitled' }}
+        <div class="name-container">
+          <!-- Edit button (top-left) -->
+          <button
+            type="button"
+            class="edit-chip"
+            aria-label="Edit"
+            (click)="editCurrentCard()"
+            *ngIf="currentCard && !isPatientMode"
+            title="Edit">
+            <ion-icon name="create-outline"></ion-icon>
+          </button>
+
+          <!-- Name tag (center) -->
+          <div class="name-tag" [title]="currentCard.label || 'Untitled'">
+            {{ currentCard.label || 'Untitled' }}
+          </div>
+
+          <!-- Delete button (top-right) -->
+          <button
+            type="button"
+            class="delete-chip"
+            aria-label="Delete"
+            (click)="deleteCurrentCard()"
+            *ngIf="currentCard && !isPatientMode"
+            title="Delete">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
         </div>
       </div>
 
@@ -64,28 +89,6 @@
             [src]="currentCard.image"
             [alt]="currentCard.label || 'Item'"
           />
-
-          <!-- Delete "×" overlay (hidden in Patient Mode) -->
-          <button
-            type="button"
-            class="delete-chip"
-            aria-label="Delete"
-            (click)="deleteCurrentCard()"
-            *ngIf="currentCard && !isPatientMode"
-            title="Delete">
-            &times;
-          </button>
-
-          <!-- Edit "✎" overlay (hidden in Patient Mode) -->
-          <button
-            type="button"
-            class="edit-chip"
-            aria-label="Edit"
-            (click)="editCurrentCard()"
-            *ngIf="currentCard && !isPatientMode"
-            title="Edit">
-            ✎
-          </button>
         </div>
       </div>
 
@@ -94,8 +97,9 @@
         <ion-button
           shape="round"
           fill="solid"
-          color="light"
-          class="play-btn big-round"
+          color="dark"
+          size="small"
+          class="play-btn small-square"
           (click)="toggleAudio()"
           [disabled]="!currentCard.audio">
           <ion-icon slot="icon-only" [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
@@ -146,20 +150,6 @@
         </div>
       </div>
 
-      <!-- Skip Card -->
-      <div class="area area-skip">
-        <button
-          type="button"
-          class="skip-card"
-          (click)="skipCurrent()"
-          [disabled]="displayCards.length <= 1"
-          aria-label="Skip this card">
-          <div class="skip-content">
-            <ion-icon name="arrow-forward-circle-outline" class="skip-icon" aria-hidden="true"></ion-icon>
-            <span>Skip Card</span>
-          </div>
-        </button>
-      </div>
     </div>
   </div>
 </ion-content>
