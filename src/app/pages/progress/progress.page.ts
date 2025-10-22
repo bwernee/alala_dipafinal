@@ -420,20 +420,37 @@ export class ProgressPage implements OnInit {
               labels: {
                 usePointStyle: true,
                 pointStyle: 'rect',
-                padding: 15,
+                padding: 20,
                 font: {
-                  size: 12,
-                  family: 'Poppins'
+                  size: 11,
+                  family: 'Poppins',
+                  weight: '500'
                 },
                 generateLabels: function(chart: any) {
                   const original = (window as any).Chart.defaults.plugins.legend.labels.generateLabels;
                   const labels = original.call(this, chart);
                   
-                  // Make legend boxes smaller
-                  labels.forEach((label: any) => {
+                  // Improve legend for multiple games with better spacing and colors
+                  labels.forEach((label: any, index: number) => {
                     label.pointStyle = 'rect';
-                    label.pointStyleWidth = 8;  // Smaller width
-                    label.pointStyleHeight = 8; // Smaller height
+                    label.pointStyleWidth = 12;  // Slightly larger for better visibility
+                    label.pointStyleHeight = 12; // Slightly larger for better visibility
+                    
+                    // Add better spacing between legend items
+                    label.padding = 15;
+                    
+                    // Ensure consistent colors for game types
+                    if (label.text.includes('People')) {
+                      label.fillStyle = '#8b5cf6'; // Purple for People
+                    } else if (label.text.includes('Places')) {
+                      label.fillStyle = '#10b981'; // Green for Places
+                    } else if (label.text.includes('Objects')) {
+                      label.fillStyle = '#f59e0b'; // Orange for Objects
+                    } else if (label.text.includes('Category Match')) {
+                      label.fillStyle = '#ef4444'; // Red for Category Match
+                    } else if (label.text.includes('Name That Memory')) {
+                      label.fillStyle = '#06b6d4'; // Cyan for Name That Memory
+                    }
                   });
                   
                   return labels;
@@ -552,22 +569,30 @@ export class ProgressPage implements OnInit {
           }
         }
         
-        const emptyDataset = (label: string, color: string) => ({
+        const emptyDataset = (label: string, color: string, pattern: string = 'solid', pointStyle: string = 'circle') => ({
           label,
           data: new Array(labels.length).fill(0),
           borderColor: color,
-          backgroundColor: color + '33',
+          backgroundColor: color + '20',
+          borderWidth: 3,
           fill: false,
-          tension: 0.3
+          tension: 0.4,
+          pointRadius: 5,
+          pointBorderWidth: 3,
+          pointBackgroundColor: color,
+          pointBorderColor: '#ffffff',
+          pointStyle: pointStyle,
+          borderDash: pattern === 'dashed' ? [10, 5] : pattern === 'dotted' ? [2, 3] : [],
+          spanGaps: true
         });
         
         return {
           labels,
           datasets: [
-            emptyDataset('Name That Memory - People', '#3b82f6'),
-            emptyDataset('Name That Memory - Places', '#10b981'),
-            emptyDataset('Name That Memory - Objects', '#f59e0b'),
-            emptyDataset('Category Match', '#ef4444')
+            emptyDataset('Name That Memory - People', '#8b5cf6', 'solid', 'circle'),
+            emptyDataset('Name That Memory - Places', '#10b981', 'dashed', 'rect'),
+            emptyDataset('Name That Memory - Objects', '#f59e0b', 'dotted', 'triangle'),
+            emptyDataset('Category Match', '#ef4444', 'solid', 'rectRot')
           ]
         } as any;
       }
@@ -587,12 +612,36 @@ export class ProgressPage implements OnInit {
         console.log(`📈 Bucket ${key}: ${(sArr as any[]).length} sessions`);
       }
 
-      // Category definitions for datasets
+      // Category definitions for datasets with improved visual styling
       const cats = [
-        { key: 'people', label: 'Name That Memory - People', color: '#3b82f6' },
-        { key: 'places', label: 'Name That Memory - Places', color: '#10b981' },
-        { key: 'objects', label: 'Name That Memory - Objects', color: '#f59e0b' },
-        { key: 'category-match', label: 'Category Match', color: '#ef4444' }
+        { 
+          key: 'people', 
+          label: 'Name That Memory - People', 
+          color: '#8b5cf6', // Purple
+          pattern: 'solid',
+          pointStyle: 'circle'
+        },
+        { 
+          key: 'places', 
+          label: 'Name That Memory - Places', 
+          color: '#10b981', // Green
+          pattern: 'dashed',
+          pointStyle: 'rect'
+        },
+        { 
+          key: 'objects', 
+          label: 'Name That Memory - Objects', 
+          color: '#f59e0b', // Orange
+          pattern: 'dotted',
+          pointStyle: 'triangle'
+        },
+        { 
+          key: 'category-match', 
+          label: 'Category Match', 
+          color: '#ef4444', // Red
+          pattern: 'solid',
+          pointStyle: 'rectRot'
+        }
       ];
 
       // For each category, build an array of accuracy values aligned with labels
@@ -618,14 +667,22 @@ export class ProgressPage implements OnInit {
           label: cat.label,
           data,
           borderColor: cat.color,
-          backgroundColor: cat.color + '33',
-          borderWidth: 2,
+          backgroundColor: cat.color + '20', // More transparent background
+          borderWidth: 3, // Thicker lines for better visibility
           fill: false,
-          tension: 0.3,
-          pointRadius: 3,
-          pointBorderWidth: 2,
+          tension: 0.4, // Smoother curves
+          pointRadius: 5, // Larger points
+          pointBorderWidth: 3, // Thicker point borders
           pointBackgroundColor: cat.color,
-          pointBorderColor: '#fff'
+          pointBorderColor: '#ffffff',
+          pointStyle: cat.pointStyle, // Different point styles for each dataset
+          borderDash: cat.pattern === 'dashed' ? [10, 5] : cat.pattern === 'dotted' ? [2, 3] : [], // Line patterns
+          spanGaps: true, // Connect points even when data is missing
+          // Add subtle shadow effect
+          shadowOffsetX: 2,
+          shadowOffsetY: 2,
+          shadowBlur: 4,
+          shadowColor: cat.color + '40'
         } as any;
       });
 
@@ -1513,5 +1570,10 @@ if (this.selectedPeriod === 'month') {
     
     // Update the date range text
     this.updateDateRangeText();
+  }
+
+  goBack() {
+    // Navigate back to home page
+    window.history.back();
   }
 }

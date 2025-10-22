@@ -407,4 +407,11 @@ export class HomePage implements OnInit, OnDestroy {
     });
     await toast.present();
   }
+
+  goBack() {
+    // For home page, we can navigate to a default page or just show a message
+    // Since this is the main page, we'll just refresh the data
+    this.loadUserProfile();
+    this.loadTodayStats();
+  }
 }

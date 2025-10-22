@@ -9,7 +9,54 @@
  * https://ionicframework.com/docs/layout/global-stylesheets
  */
 
-/* Global padding and spacing improvements */
+/* Consistent Button Styling Across All Pages */
+.icon-btn {
+  --background: transparent;
+  --color: #374151;
+  --border-radius: 12px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  margin: 0 4px;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    --background: rgba(139, 92, 246, 0.1);
+    --color: #8b5cf6;
+    transform: scale(1.05);
+  }
+  
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.back-btn {
+  --color: #6b7280;
+  
+  &:hover {
+    --color: #8b5cf6;
+  }
+}
+
+.add-btn {
+  --color: #10b981;
+  
+  &:hover {
+    --color: #059669;
+  }
+}
+
+.settings-btn {
+  --color: #6b7280;
+  
+  &:hover {
+    --color: #8b5cf6;
+  }
+}
+
+/* Consistent Button Styling Across All Pages */
 ion-content {
   --padding-start: 0px;
   --padding-end: 0px;

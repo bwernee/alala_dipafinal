@@ -1872,18 +1872,38 @@
   }
 }
 
-// Chart legend styling - make rectangles smaller
+// Chart legend styling - improved for multiple games
 .chart-section {
   canvas {
-    // Override Chart.js legend styling
+    // Override Chart.js legend styling for better multiple game overlays
     + div {
       // Target the legend container
       .chartjs-legend {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        margin-top: 16px !important;
+        
         .chartjs-legend-item {
+          display: flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+          margin: 4px !important;
+          
           .chartjs-legend-color {
-            width: 8px !important;
-            height: 8px !important;
-            border-radius: 2px !important;
+            width: 12px !important;
+            height: 12px !important;
+            border-radius: 3px !important;
+            border: 1px solid rgba(0,0,0,0.1) !important;
+            flex-shrink: 0 !important;
+          }
+          
+          .chartjs-legend-text {
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            color: #374151 !important;
+            white-space: nowrap !important;
           }
         }
       }

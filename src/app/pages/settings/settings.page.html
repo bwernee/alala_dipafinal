@@ -12,61 +12,6 @@
 <ion-content class="lavender-content">
   <div class="lavender-container">
     
-    <!-- Account Security Card -->
-    <div class="cute-card security-card">
-      <div class="card-header" (click)="toggleSection('security')">
-        <div class="header-content">
-          <div class="header-icon">
-            <ion-icon name="shield-checkmark-outline"></ion-icon>
-          </div>
-          <div class="header-text">
-            <h2>Account Security</h2>
-            <p>Manage your account security settings</p>
-          </div>
-        </div>
-        <div class="expand-icon">
-          <ion-icon [name]="expandedSections['security'] ? 'chevron-up' : 'chevron-down'"></ion-icon>
-        </div>
-      </div>
-      
-      <div class="section-content" *ngIf="expandedSections['security']">
-        <div class="security-options">
-          <div class="security-item" (click)="changePassword()">
-            <div class="security-icon">
-              <ion-icon name="key-outline"></ion-icon>
-            </div>
-            <div class="security-info">
-              <div class="security-title">Change Password</div>
-              <div class="security-subtitle">Update your account password</div>
-            </div>
-            <ion-icon name="chevron-forward-outline" class="security-arrow"></ion-icon>
-          </div>
-          
-          <div class="security-item" (click)="enableTwoFactor()">
-            <div class="security-icon">
-              <ion-icon name="shield-outline"></ion-icon>
-            </div>
-            <div class="security-info">
-              <div class="security-title">Two-Factor Authentication</div>
-              <div class="security-subtitle">Add extra security to your account</div>
-            </div>
-            <ion-icon name="chevron-forward-outline" class="security-arrow"></ion-icon>
-          </div>
-          
-          <div class="security-item" (click)="viewLoginHistory()">
-            <div class="security-icon">
-              <ion-icon name="time-outline"></ion-icon>
-            </div>
-            <div class="security-info">
-              <div class="security-title">Login History</div>
-              <div class="security-subtitle">View recent account activity</div>
-            </div>
-            <ion-icon name="chevron-forward-outline" class="security-arrow"></ion-icon>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Caregiver Password Card -->
     <div class="cute-card password-card">
       <div class="card-header" (click)="toggleSection('password')">
@@ -371,6 +316,13 @@
         <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
       </div>
       <span class="nav-label">Caregiver</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/progress">
+      <div class="nav-icon">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Progress</span>
     </div>
     
     <div class="nav-item" routerLink="/profile">

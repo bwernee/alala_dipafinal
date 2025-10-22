@@ -79,7 +79,8 @@
             class="delete-chip"
             aria-label="Delete"
             (click)="deleteCurrentCard()"
-            title="Delete">
+            title="Delete"
+            *ngIf="!isPatientMode">
             <ion-icon name="trash-outline"></ion-icon>
           </button>
         </div>

@@ -446,7 +446,7 @@ export class FirebaseService {
     for (const cat of cats) {
       const qStructured = query(collection(this.firestore, 'users', uid, 'userFlashcards', cat, 'cards'), orderBy('createdAt', 'desc'));
       const u1 = onSnapshot(qStructured, (snap) => {
-        latest[cat] = snap.docs.map(d => d.data());
+        latest[cat] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         emit();
       }, (err) => { console.warn('structured snapshot error', err); });
       unsubs.push(u1);
@@ -463,7 +463,7 @@ export class FirebaseService {
     for (const cat of cats) {
       try {
         const structured = await getDocs(query(collection(this.firestore, 'users', uid, 'userFlashcards', cat, 'cards'), orderBy('createdAt', 'desc')));
-        structured.docs.forEach(d => out.push({ ...(d.data() as any), category: cat }));
+        structured.docs.forEach(d => out.push({ ...(d.data() as any), id: d.id, category: cat }));
       } catch (e) {
         console.warn('getGameFlashcardsOnce structured read error for', cat, e);
       }
@@ -1801,6 +1801,40 @@ export class FirebaseService {
     batch.delete(doc(this.firestore, 'users', user.uid));
 
     await batch.commit();
+  }
+
+  // ===== DEBUGGING METHODS =====
+  
+  /**
+   * Debug method to check Firebase data for all categories
+   */
+  async debugFirebaseCategories(): Promise<void> {
+    const user = this.getCurrentUser();
+    if (!user) {
+      console.error('🔍 Debug: No authenticated user');
+      return;
+    }
+
+    console.log('🔍 Debug: Checking Firebase data for user:', user.uid);
+    
+    const categories = ['people', 'places', 'objects', 'custom-category', 'photo-memories'];
+    
+    for (const category of categories) {
+      try {
+        const collectionRef = collection(this.firestore, 'users', user.uid, 'userFlashcards', category, 'cards');
+        const snapshot = await getDocs(collectionRef);
+        
+        console.log(`🔍 Debug: ${category} category:`, {
+          count: snapshot.docs.length,
+          docs: snapshot.docs.map(doc => ({
+            id: doc.id,
+            data: doc.data()
+          }))
+        });
+      } catch (error) {
+        console.error(`🔍 Debug: Error reading ${category} category:`, error);
+      }
+    }
   }
 
   // ===== TRUSTED CONTACTS MANAGEMENT =====

@@ -765,17 +765,38 @@ export class AddFlashcardPage implements OnInit {
 
       console.log('💾 Saving to Firebase:', flashcardData);
       
-      const cardId = await this.firebaseService.createFlashcard(flashcardData);
-      console.log('✅ Flashcard saved to Firebase with ID:', cardId);
+      let cardId: string;
+      
+      if (this.isEditMode && this.editCardId) {
+        // Update existing flashcard
+        console.log('✏️ Updating existing flashcard with ID:', this.editCardId);
+        await this.firebaseService.updateStructuredFlashcard(
+          this.editCardId, 
+          this.activeTarget === 'custom' ? 'custom-category' : this.category,
+          flashcardData
+        );
+        cardId = this.editCardId;
+        console.log('✅ Flashcard updated successfully');
+      } else {
+        // Create new flashcard
+        console.log('➕ Creating new flashcard');
+        cardId = await this.firebaseService.createFlashcard(flashcardData);
+        console.log('✅ Flashcard created with ID:', cardId);
+      }
 
       // Save to local storage as backup
       await this.saveToLocalStorage(imageSrc, audioSrc, cardId);
 
       // Dispatch event to notify other pages
-      this.dispatchFlashcardEvent(cardId, imageSrc, audioSrc);
+      if (this.isEditMode) {
+        this.dispatchFlashcardUpdateEvent(cardId, imageSrc, audioSrc);
+      } else {
+        this.dispatchFlashcardEvent(cardId, imageSrc, audioSrc);
+      }
 
       // Show success message
-      await this.showAlert('Success!', 'Flashcard saved successfully!');
+      const successMessage = this.isEditMode ? 'Flashcard updated successfully!' : 'Flashcard saved successfully!';
+      await this.showAlert('Success!', successMessage);
 
       // Navigate back
       await this.navigateBack();
@@ -859,6 +880,29 @@ export class AddFlashcardPage implements OnInit {
     } catch (error) {
       console.warn('Navigation error:', error);
       await this.closeModal();
+    }
+  }
+
+  private dispatchFlashcardUpdateEvent(cardId: string, imageSrc: string | null, audioSrc: string | null): void {
+    try {
+      const eventData = {
+        kind: this.activeTarget === 'custom' ? 'custom' : 'builtin',
+        category: this.activeTarget === 'custom' ? 'custom-category' : this.category,
+        customCategoryId: this.activeTarget === 'custom' ? this.selectedCustomCategoryId : undefined,
+        cardId: cardId,
+        updates: {
+          label: this.name,
+          image: imageSrc,
+          audio: audioSrc,
+          duration: this.audio ? this.audioDuration : 0
+        }
+      };
+
+      console.log('📡 Dispatching flashcard-updated event:', eventData);
+      window.dispatchEvent(new CustomEvent('flashcard-updated', { detail: eventData }));
+      console.log('📡 Update event dispatched successfully');
+    } catch (error) {
+      console.error('📡 Failed to dispatch flashcard-updated event:', error);
     }
   }
 

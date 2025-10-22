@@ -1,10 +1,15 @@
 <!-- Simple App Header (same look as Home) -->
 <ion-header class="app-header">
   <ion-toolbar>
-    <!-- ALALA title on the left -->
+    <!-- Back button (left) -->
     <ion-buttons slot="start">
-      <ion-title class="app-title">ALALA</ion-title>
+      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
+
+    <!-- Title (center) -->
+    <ion-title class="app-title">Progress</ion-title>
 
     <ion-buttons slot="end">
       <!-- Debug Button (temporary) -->

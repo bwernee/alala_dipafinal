@@ -55,7 +55,7 @@
     </div>
 
     <!-- Fixed grid layout -->
-    <div *ngIf="currentCard" class="people-grid" aria-live="polite">
+    <div *ngIf="currentCard" class="places-grid" aria-live="polite">
       <!-- Name -->
       <div class="area area-name">
         <div class="name-tag" [title]="currentCard.label || 'Unnamed'">
@@ -157,10 +157,15 @@
     <ng-template>
       <ion-header>
         <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button fill="clear" (click)="closeImageModal()">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
           <ion-title>{{ currentCard?.label || 'Person' }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="closeImageModal()">
-              <ion-icon name="close"></ion-icon>
+            <ion-button fill="clear" (click)="deleteCurrentCard()" *ngIf="!isPatientMode">
+              <ion-icon name="trash-outline"></ion-icon>
             </ion-button>
           </ion-buttons>
         </ion-toolbar>

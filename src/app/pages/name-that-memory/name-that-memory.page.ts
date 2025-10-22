@@ -1,6 +1,7 @@
 // src/app/pages/name-that-memory/name-that-memory.page.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { FirebaseService } from '../../services/firebase.service';
 import { ProgressPage } from '../progress/progress.page';
 
@@ -112,7 +113,11 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
   private flashcardsUnsub?: any;
   private firebaseCards: GameCard[] = [];
 
-  constructor(private router: Router, private firebaseService: FirebaseService) {}
+  constructor(
+    private router: Router, 
+    private firebaseService: FirebaseService,
+    private alertController: AlertController
+  ) {}
 
   /* ===== Lifecycle ===== */
   ngOnInit() {
@@ -568,8 +573,27 @@ export class NameThatMemoryPage implements OnInit, OnDestroy {
     this.setupNewRun();
   }
 
-  goBack() {
-    this.router.navigate(['/home']);
+  async goBack() {
+    const alert = await this.alertController.create({
+      header: 'End Game?',
+      message: 'Are you sure you want to end the game?',
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+          cssClass: 'secondary'
+        },
+        {
+          text: 'End Game',
+          cssClass: 'danger',
+          handler: () => {
+            this.router.navigate(['/home']);
+          }
+        }
+      ]
+    });
+
+    await alert.present();
   }
 
   /* --------- Progress helpers --------- */

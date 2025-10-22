@@ -272,6 +272,22 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
     if (!input.files || !input.files.length) return;
 
     const file = input.files[0];
+    
+    // Check video duration limit (5 minutes = 300 seconds)
+    const duration = await this.getVideoDuration(file);
+    const MAX_VIDEO_DURATION = 300; // 5 minutes in seconds
+    
+    if (duration > MAX_VIDEO_DURATION) {
+      const alert = await this.alertCtrl.create({
+        header: 'Video Too Long',
+        message: `Video duration is ${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}. Maximum allowed duration is 5 minutes. Please choose a shorter video.`,
+        buttons: ['OK']
+      });
+      await alert.present();
+      input.value = '';
+      return;
+    }
+
     const suggested = (file.name || '').replace(/\.[^.]+$/, '');
     const label = await this.promptForName('Add video name (optional)', suggested);
 
@@ -300,6 +316,27 @@ export class VideoMemoriesPage implements OnInit, AfterViewInit, OnDestroy {
       });
       await toast.present();
     }
+  }
+
+  /* ---------- Video Duration Check ---------- */
+  
+  private getVideoDuration(file: File): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      
+      video.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(video.src);
+        resolve(video.duration);
+      };
+      
+      video.onerror = () => {
+        window.URL.revokeObjectURL(video.src);
+        reject(new Error('Failed to load video metadata'));
+      };
+      
+      video.src = URL.createObjectURL(file);
+    });
   }
 
   /* ---------- Inline title editing ---------- */

@@ -1,19 +1,26 @@
 <ion-header>
   <ion-toolbar class="lavender-toolbar">
-    <!-- Left side: App title -->
+    <!-- Left side: Back button -->
+    <ion-buttons slot="start">
+      <ion-button class="icon-btn back-btn" fill="clear" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <!-- Center: App title -->
     <ion-title class="cute-title">ALALA</ion-title>
 
     <!-- Right side: Refresh & Settings -->
     <ion-buttons slot="end">
       <!-- Refresh button -->
-      <ion-button class="cute-icon-btn" (click)="refreshData()" *ngIf="!isPatientMode">
+      <ion-button class="icon-btn" fill="clear" (click)="refreshData()" *ngIf="!isPatientMode">
         <ion-icon name="refresh-outline"></ion-icon>
       </ion-button>
       
-      <ion-button *ngIf="isPatientMode" class="cute-icon-btn" (click)="promptExitPatientMode()">
+      <ion-button *ngIf="isPatientMode" class="icon-btn" fill="clear" (click)="promptExitPatientMode()">
         <ion-icon name="log-out-outline"></ion-icon>
       </ion-button>
-      <ion-button routerLink="/settings" class="cute-icon-btn" *ngIf="!isPatientMode">
+      <ion-button routerLink="/settings" class="icon-btn" fill="clear" *ngIf="!isPatientMode">
         <ion-icon name="settings-outline"></ion-icon>
       </ion-button>
     </ion-buttons>

@@ -282,7 +282,10 @@ export class CustomCategoryPage implements OnInit, OnDestroy {
       queryParams: {
         defaultCategoryId: this.id,
         editCardId: this.currentCard.id,
-        editLabel: this.currentCard.label
+        editLabel: this.currentCard.label,
+        editImage: this.currentCard.image,
+        editAudio: this.currentCard.audio,
+        editDuration: this.currentCard.duration || 0
       }
     });
   }
